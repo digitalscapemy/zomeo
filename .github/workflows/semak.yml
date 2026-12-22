@@ -1,0 +1,57 @@
+# Uji alat Zomeo di Windows dan Mac
+name: semak
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['tools/**', 'package*.json', 'requirements.txt', '.gitattributes', '.github/workflows/semak.yml', '.claude/skills/zomeo-video/konsep/**']
+permissions:
+  contents: read
+jobs:
+  semak:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    defaults: { run: { shell: bash } }
+    env:
+      ZOMEO_ANGLE: ${{ matrix.os == 'windows-latest' && 'swiftshader' || '' }}   # mesin Windows GitHub tiada GPU
+      ZOMEO_JOBS: 2
+      PYTHONUTF8: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: ffmpeg
+        run: if [ "$RUNNER_OS" = Windows ]; then choco install ffmpeg -y --no-progress; else brew install ffmpeg; fi
+      - run: npm ci && python -m pip install -q -r requirements.txt
+      - run: npm run semak
+      - run: node tools/semak_skill.mjs
+      - name: Toon 3D daripada rangka kosong (frame, thumbnail)
+        run: |
+          d=style-test/uji-rangka; k=.claude/skills/zomeo-video; mkdir -p $d/scene
+          cp -r $k/konsep/toon-3d/templat/* $d/scene/; cp $k/templates/vo.md $d/
+          bash $d/scene/src/build.sh; node tools/still.mjs $d 2 12 --sheet
+          node tools/thumb.mjs $d
+      - name: Whiteboard (frame, render pendek dengan suara)
+        run: |
+          d=style-test/whiteboard; node tools/still.mjs $d 3 12 25 --sheet
+          bash tools/render_lock.sh $d uji.mp4 --from 5 --seconds $([ "$RUNNER_OS" = Windows ] && echo 0.1 || echo 0.5)
+          bash tools/check_mp4.sh $d/export/uji.mp4 $d/export/uji.jpg 0 0.05
+      - name: Stickman Cream Paper
+        run: |
+          mkdir -p out; d=.claude/skills/zomeo-video/konsep/stickman-cream-paper
+          python $d/scripts/render.py style-test/stickman-cream-paper/video.json --lembar out/lembar.jpg -o out/gaji.mp4
+          ffprobe -v error -show_entries stream=codec_name,width,height,duration -of csv=p=0 out/gaji.mp4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: hasil-${{ matrix.os }}
+          path: |
+            style-test/uji-rangka/export/
+            style-test/whiteboard/export/
+            out/

@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><title>Semak watak</title>
+<style>body{margin:0;background:#cfe4f5}</style><div id="f"></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+<script type="module">
+// Semak watak: ?w=kucing|harimau|anak ; dipandu oleh tools/watak.mjs (window.SHOT)
+import * as THREE from 'three'; import * as F from './feline.js';
+const q = new URLSearchParams(location.search), w = q.get('w') || 'kucing', t0 = performance.now();
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(700, 700); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; f.append(r.domElement);
+const s = new THREE.Scene(); s.background = new THREE.Color('#cfe4f5'); const cam = new THREE.PerspectiveCamera(30, 1, 0.01, 50);
+const hemi = new THREE.HemisphereLight('#ffffff', '#a7b78a', 1.5), sun = new THREE.DirectionalLight('#fff0d6', 2.3); sun.position.set(-1, 2, 1.6); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -1, right: 1, top: 1, bottom: -1 }); sun.shadow.normalBias = 0.004; s.add(hemi, sun);
+const g = new THREE.Mesh(new THREE.PlaneGeometry(6, 6).rotateX(-Math.PI / 2), new THREE.MeshToonMaterial({ color: '#8fc46a' })); g.receiveShadow = true; s.add(g);
+const sp = w === 'kucing' ? F.catSpec() : F.tigerSpec(w === 'anak' ? { seed: 29, cub: 1, hs: 1.2 } : { seed: 11 }), K = F.bakeFeline(sp, { poses: w === 'kucing' ? ['sit', 'lie'] : ['sit'] }), c = F.makeFeline(K, { shells: 16, xray: w === 'kucing', bandage: w === 'kucing' }); s.add(c); c.traverse(o => { if (o.isMesh) o.material; });
+console.log('bina', Math.round(performance.now() - t0), 'ms', K.geo.attributes.position.count);
+window.SHOT = (o) => { const x = !!o.xray; if (c.userData.ghost) F.xrayFeline(c, x); s.background.set(x ? '#0d2236' : '#cfe4f5'); g.visible = !x && !o.air; c.position.y = o.y || 0; F.poseFeline(c, { blink: 0, ...o.P }, o.t || 0); if (o.U) for (const k in o.U) { const v = c.userData.U[k]; Array.isArray(o.U[k]) ? v.value.set(...o.U[k]) : typeof v.value === 'object' ? v.value.set(o.U[k]) : v.value = o.U[k]; } const d = o.d || 1.7, a = (o.a ?? 40) * Math.PI / 180, e = (o.e ?? 12) * Math.PI / 180, T = o.at || [0, 0.27, 0]; cam.position.set(T[0] + d * Math.cos(a) * Math.cos(e), T[1] + d * Math.sin(e), T[2] + d * Math.sin(a) * Math.cos(e)); cam.lookAt(...T); r.render(s, cam); r.render(s, cam); }; SHOT({}); window.__ready = true;
+</script>

@@ -1,0 +1,23 @@
+{
+  "tajuk": "<soalan>",
+  "klip": {
+    "c1": "<soalan>?",
+    "c2": "Sebenarnya, <fakta>.",
+    "c3": "<sebab + nombor>.",
+    "c4": "Maksudnya, kalau korang <andaian kecil>,",
+    "c5": "<akibat mustahil, letupan di perkataan terakhir>."
+  },
+  "merah": [
+    "c5:<caption terakhir, tepat>"
+  ],
+  "ekor": 0.75,
+  "bunyi": [],
+  "thumb": {
+    "pada": "c1:<perkataan>",
+    "geser": 0,
+    "tajuk": [
+      "<BARIS SATU>",
+      "<BARIS DUA>"
+    ]
+  }
+}

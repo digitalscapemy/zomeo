@@ -1,0 +1,25 @@
+node_modules/
+export/
+renders/
+out/
+*.mp4
+*.mov
+*.wav
+.env
+.venv/
+__pycache__/
+tools/.renderlock/
+.claude/settings.local.json
+*.log
+
+# bahan rujukan: simpan dalam PC sahaja
+ref/
+kajian.md
+
+# kerja pemilik: simpan dalam PC sahaja, GitHub untuk skill
+/videos/
+/idea/
+/brand/
+/style-test/*.*
+CLAUDE.local.md
+/style-test/uji-rangka/

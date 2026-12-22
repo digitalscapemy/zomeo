@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ms">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TAJUK (preview)</title>
+<script type="importmap">
+  { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+  } }
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; height: 100%; background: #111116; font-family: 'Baloo 2', system-ui, sans-serif; color: #ddd; }
+  body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+  #frame { position: relative; width: 540px; height: 960px; overflow: hidden; border-radius: 6px; box-shadow: 0 10px 40px #0008; background: #000; }
+  #frame canvas { display: block; }
+  .ui { position: absolute; inset: 0; pointer-events: none; }
+  .caption { position: absolute; left: 18px; right: 18px; bottom: 175px; text-align: center; font-size: 42px; font-weight: 800; color: #fff;
+    -webkit-text-stroke: 8px #1d1d24; paint-order: stroke fill; line-height: 1.05; }
+  .caption b { color: #ffcf3a; }
+  .stamp { position: absolute; left: 0; right: 0; top: 118px; text-align: center; font-size: 54px; font-weight: 800; color: #fff;
+    -webkit-text-stroke: 10px #ff5a36; paint-order: stroke fill; line-height: 1; }
+  .mark { position: absolute; margin: -60px 0 0 -40px; font-size: 110px; font-weight: 800; line-height: 1; -webkit-text-stroke: 12px #1d1d24; paint-order: stroke fill; }
+  .mark.x { color: #ff4d5e; } .mark.ok { color: #3ddc7a; }
+  .label { position: absolute; width: max-content; max-width: 470px; text-align: center; font-size: 31px; font-weight: 800; line-height: 1.05; color: var(--c, #ff6b70);
+    -webkit-text-stroke: 8px #1d1d24; paint-order: stroke fill; transform: translate(-50%, -50%); }
+  .num { position: absolute; left: 16px; right: 16px; top: 150px; text-align: center; font-weight: 800; color: #ffcf3a; -webkit-text-stroke: 12px #1d1d24; paint-order: stroke fill; line-height: 1; transform-origin: 50% 40%; }
+  .num .n { font-size: 104px; } .num small { font-size: 44px; color: #fff; }
+  .num .sub { font-size: 34px; color: #fff; -webkit-text-stroke: 8px #1d1d24; margin-top: 12px; line-height: 1.15; }
+  .num .sub b { color: #ffcf3a; } .num .top { font-size: 36px; color: #7fd0ff; -webkit-text-stroke: 8px #1d1d24; margin-bottom: 6px; }
+  .num.cta { top: 190px; font-size: 52px; color: #fff; -webkit-text-stroke: 10px #1d1d24; line-height: 1.1; } .num.cta b { color: #ffcf3a; }
+  .brand { position: absolute; right: 22px; top: 22px; color: #fff; -webkit-text-stroke: 5px #1d1d24; paint-order: stroke fill; font-size: 20px; font-weight: 800; letter-spacing: 3px; }
+  .bar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; justify-content: center; max-width: 720px; }
+  .bar button { font: inherit; font-weight: 700; font-size: 14px; padding: 5px 11px; border-radius: 8px; border: 0; cursor: pointer; background: #333; color: #ddd; }
+  .bar button.on, #play { background: #ffcf3a; color: #222; }
+  #scrub { width: 300px; }
+  body.render { display: block; background: #000; } body.render .bar { display: none; } body.render #frame { border-radius: 0; box-shadow: none; }
+</style>
+<body>
+<div class="bar">
+  <button id="play">▶ Main</button>
+  <input id="scrub" type="range" min="0" max="120" step="0.01" value="0">
+  <span id="time">0.0 s</span>
+  <span id="clips"></span>
+</div>
+<div id="frame"><div class="ui" id="ui"></div></div>
+<script>
+  if (new URLSearchParams(location.search).has('render')) document.body.classList.add('render');
+  function fit() { document.getElementById('frame').style.zoom = (document.body.classList.contains('render') ? 1 : Math.min(1, (innerHeight - 60) / 960)); }
+  addEventListener('resize', fit); fit();
+</script>
+<script type="module" src="scene.js"></script>
+</body>
+</html>

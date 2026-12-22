@@ -1,0 +1,2 @@
+{"c1": {"telefon": true}, "c3": {"telefon": true}, "c4": {"mula": 1.04, "buang": [[1.75, 2.1]]},
+ "bunyi": {"kipas": {"mula": 0.4, "akhir": 11.8, "db": -35, "pudar": 0.15}, "jerit": {"mula": 0.04, "akhir": 0.95, "db": -13}, "jatuh": {"mula": 0.83, "akhir": 1.4, "db": -20}, "ketawa": {"mula": 0, "akhir": 2.4, "db": -15, "pudar": 0.25}}}

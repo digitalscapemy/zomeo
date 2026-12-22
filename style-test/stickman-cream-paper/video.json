@@ -1,0 +1,497 @@
+{
+ "tajuk": "Baru gaji, dah habis? 5 sebabnya",
+ "latar": "krim",
+ "fps": 30,
+ "laju": 1.0,
+ "jeda": {
+  "6": 0.25,
+  "9": 0.5,
+  "13": 0.2,
+  "21": 0.5,
+  "27": 0.25,
+  "31": 0.5,
+  "35": 0.2,
+  "40": 0.5,
+  "48": 0.5,
+  "53": 0.25,
+  "57": 0.55,
+  "62": 0.35
+ },
+ "ekor": 0.9,
+ "vo": "vo/mentah.mp3",
+ "perkataan": "vo/words.json",
+ "caption": "kata",
+ "caption_y": 0.79,
+ "efek": 0,
+ "beat": [
+  {
+   "kata": 0,
+   "item": [
+    {
+     "jenis": "teks",
+     "teks": "BARU *GAJI*",
+     "y": 0.17,
+     "saiz": 124
+    },
+    {
+     "src": "aset/garis-gembira.png",
+     "y": 0.47,
+     "lebar": 0.72,
+     "tinggi": 0.42
+    }
+   ]
+  },
+  {
+   "kata": 2,
+   "item": [
+    {
+     "src": "aset/garis-kosong.png",
+     "y": 0.47,
+     "lebar": 0.72,
+     "tinggi": 0.42
+    },
+    {
+     "jenis": "teks",
+     "teks": "DAH *HABIS?*",
+     "y": 0.17,
+     "saiz": 124,
+     "kata": 4
+    }
+   ]
+  },
+  {
+   "kata": 6,
+   "item": [
+    {
+     "jenis": "bulat",
+     "teks": "5",
+     "y": 0.35,
+     "lebar": 0.42,
+     "masuk": "cop",
+     "kata": 6
+    },
+    {
+     "jenis": "teks",
+     "teks": "*SEBAB*",
+     "y": 0.55,
+     "saiz": 130,
+     "kata": 8
+    }
+   ]
+  },
+  {
+   "kata": 9,
+   "item": [
+    {
+     "jenis": "teks",
+     "teks": "NO. 1",
+     "y": 0.15,
+     "saiz": 116
+    },
+    {
+     "src": "aset/buku.png",
+     "y": 0.42,
+     "lebar": 0.6,
+     "tinggi": 0.3,
+     "kata": 11
+    },
+    {
+     "jenis": "teks",
+     "teks": "TIADA *BAJET*",
+     "y": 0.64,
+     "saiz": 92,
+     "kata": 11,
+     "lewat": 0.1
+    },
+    {
+     "jenis": "pangkah",
+     "y": 0.42,
+     "lebar": 0.56,
+     "kata": 12
+    }
+   ]
+  },
+  {
+   "kata": 13,
+   "item": [
+    {
+     "jenis": "teks",
+     "teks": "NO. 1",
+     "y": 0.15,
+     "saiz": 116
+    },
+    {
+     "src": "aset/garis-keliru.png",
+     "y": 0.42,
+     "lebar": 0.84,
+     "tinggi": 0.4
+    },
+    {
+     "jenis": "teks",
+     "teks": "KE *MANA?*",
+     "y": 0.67,
+     "saiz": 92,
+     "kata": 18
+    }
+   ]
+  },
+  {
+   "kata": 21,
+   "item": [
+    {
+     "jenis": "teks",
+     "teks": "NO. 2",
+     "y": 0.12,
+     "saiz": 116
+    },
+    {
+     "src": "aset/duit.png",
+     "y": 0.445,
+     "lebar": 0.32,
+     "tinggi": 0.14,
+     "kata": 22
+    },
+    {
+     "jenis": "panah",
+     "dari": [
+      0.4,
+      0.38
+     ],
+     "ke": [
+      0.29,
+      0.32
+     ],
+     "kata": 23
+    },
+    {
+     "src": "aset/rumah.png",
+     "x": 0.22,
+     "y": 0.25,
+     "lebar": 0.32,
+     "tinggi": 0.13,
+     "kata": 23,
+     "lewat": 0.1
+    },
+    {
+     "jenis": "panah",
+     "dari": [
+      0.6,
+      0.38
+     ],
+     "ke": [
+      0.71,
+      0.32
+     ],
+     "kata": 24
+    },
+    {
+     "src": "aset/bil.png",
+     "x": 0.78,
+     "y": 0.25,
+     "lebar": 0.32,
+     "tinggi": 0.13,
+     "kata": 24,
+     "lewat": 0.1
+    },
+    {
+     "jenis": "panah",
+     "dari": [
+      0.5,
+      0.51
+     ],
+     "ke": [
+      0.5,
+      0.58
+     ],
+     "kata": 25
+    },
+    {
+     "src": "aset/kad.png",
+     "y": 0.655,
+     "lebar": 0.32,
+     "tinggi": 0.13,
+     "kata": 25,
+     "lewat": 0.1
+    }
+   ]
+  },
+  {
+   "kata": 27,
+   "item": [
+    {
+     "jenis": "teks",
+     "teks": "NO. 2",
+     "y": 0.12,
+     "saiz": 116
+    },
+    {
+     "src": "aset/balang-satu.png",
+     "y": 0.41,
+     "lebar": 0.6,
+     "tinggi": 0.32
+    },
+    {
+     "jenis": "teks",
+     "teks": "SIMPANAN = *BAKI*",
+     "y": 0.64,
+     "saiz": 92,
+     "kata": 29
+    }
+   ]
+  },
+  {
+   "kata": 31,
+   "item": [
+    {
+     "jenis": "teks",
+     "teks": "NO. 3",
+     "y": 0.12,
+     "saiz": 116
+    },
+    {
+     "src": "aset/telefon.png",
+     "x": 0.27,
+     "y": 0.29,
+     "lebar": 0.36,
+     "tinggi": 0.18,
+     "kata": 32
+    },
+    {
+     "jenis": "teks",
+     "teks": "*RM89* SEBULAN",
+     "x": 0.27,
+     "y": 0.41,
+     "saiz": 48,
+     "lebar": 0.44,
+     "kata": 32,
+     "lewat": 0.1
+    },
+    {
+     "src": "aset/kasut.png",
+     "x": 0.73,
+     "y": 0.29,
+     "lebar": 0.36,
+     "tinggi": 0.18,
+     "kata": 33
+    },
+    {
+     "jenis": "teks",
+     "teks": "*RM39* SEBULAN",
+     "x": 0.73,
+     "y": 0.41,
+     "saiz": 48,
+     "lebar": 0.44,
+     "kata": 33,
+     "lewat": 0.1
+    },
+    {
+     "src": "aset/fon.png",
+     "y": 0.55,
+     "lebar": 0.36,
+     "tinggi": 0.18,
+     "kata": 34
+    },
+    {
+     "jenis": "teks",
+     "teks": "*RM29* SEBULAN",
+     "y": 0.67,
+     "saiz": 48,
+     "lebar": 0.44,
+     "kata": 34,
+     "lewat": 0.1
+    }
+   ]
+  },
+  {
+   "kata": 35,
+   "item": [
+    {
+     "jenis": "teks",
+     "teks": "NO. 3",
+     "y": 0.12,
+     "saiz": 116
+    },
+    {
+     "src": "aset/garis-bukit.png",
+     "y": 0.41,
+     "lebar": 0.88,
+     "tinggi": 0.42
+    },
+    {
+     "jenis": "teks",
+     "teks": "BUKIT *HUTANG*",
+     "y": 0.67,
+     "saiz": 92,
+     "kata": 38
+    }
+   ]
+  },
+  {
+   "kata": 40,
+   "item": [
+    {
+     "jenis": "teks",
+     "teks": "NO. 4",
+     "y": 0.12,
+     "saiz": 116
+    },
+    {
+     "src": "aset/syiling.png",
+     "x": 0.25,
+     "y": 0.42,
+     "lebar": 0.4,
+     "tinggi": 0.3,
+     "kata": 42
+    },
+    {
+     "jenis": "teks",
+     "teks": "GAJI",
+     "x": 0.25,
+     "y": 0.6,
+     "saiz": 72,
+     "lebar": 0.4,
+     "kata": 42,
+     "lewat": 0.1
+    },
+    {
+     "src": "aset/garis-bergaya.png",
+     "x": 0.72,
+     "y": 0.4,
+     "lebar": 0.48,
+     "tinggi": 0.36,
+     "kata": 44
+    },
+    {
+     "jenis": "teks",
+     "teks": "*GAYA* *HIDUP*",
+     "x": 0.72,
+     "y": 0.6,
+     "saiz": 72,
+     "lebar": 0.48,
+     "kata": 44,
+     "lewat": 0.1
+    }
+   ]
+  },
+  {
+   "kata": 48,
+   "item": [
+    {
+     "jenis": "teks",
+     "teks": "NO. 5",
+     "y": 0.12,
+     "saiz": 116
+    },
+    {
+     "src": "aset/balang-kosong.png",
+     "y": 0.4,
+     "lebar": 0.6,
+     "tinggi": 0.32,
+     "kata": 50
+    },
+    {
+     "jenis": "teks",
+     "teks": "DUIT *KECEMASAN*",
+     "y": 0.64,
+     "saiz": 92,
+     "kata": 51
+    }
+   ]
+  },
+  {
+   "kata": 53,
+   "item": [
+    {
+     "jenis": "teks",
+     "teks": "NO. 5",
+     "y": 0.12,
+     "saiz": 116
+    },
+    {
+     "src": "aset/garis-kereta.png",
+     "y": 0.42,
+     "lebar": 0.9,
+     "tinggi": 0.42
+    }
+   ]
+  },
+  {
+   "kata": 55,
+   "item": [
+    {
+     "jenis": "teks",
+     "teks": "NO. 5",
+     "y": 0.12,
+     "saiz": 116
+    },
+    {
+     "src": "aset/garis-hutang.png",
+     "y": 0.42,
+     "lebar": 0.88,
+     "tinggi": 0.4,
+     "masuk": "sapu"
+    }
+   ]
+  },
+  {
+   "kata": 57,
+   "item": [
+    {
+     "src": "aset/garis-roda.png",
+     "y": 0.5,
+     "lebar": 0.8,
+     "tinggi": 0.4
+    },
+    {
+     "jenis": "teks",
+     "teks": "GAJI *BESAR* PUN",
+     "y": 0.14,
+     "saiz": 104,
+     "kata": 57
+    },
+    {
+     "jenis": "teks",
+     "teks": "BOLEH *HABIS*",
+     "y": 0.205,
+     "saiz": 104,
+     "kata": 60
+    }
+   ]
+  },
+  {
+   "kata": 62,
+   "item": [
+    {
+     "src": "aset/tabung.png",
+     "y": 0.45,
+     "lebar": 0.72,
+     "tinggi": 0.38
+    },
+    {
+     "jenis": "teks",
+     "teks": "_SIMPAN_ DULU",
+     "y": 0.17,
+     "saiz": 116,
+     "kata": 66
+    }
+   ]
+  },
+  {
+   "kata": 68,
+   "item": [
+    {
+     "src": "aset/garis-belanja.png",
+     "y": 0.47,
+     "lebar": 0.72,
+     "tinggi": 0.42
+    },
+    {
+     "jenis": "teks",
+     "teks": "BARU *BELANJA*",
+     "y": 0.17,
+     "saiz": 116
+    }
+   ]
+  }
+ ]
+}

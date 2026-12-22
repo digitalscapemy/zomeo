@@ -1,0 +1,13 @@
+{
+  "name": "zomeo",
+  "private": true,
+  "type": "module",
+  "description": "Siri video pendek ilmu + fakta, dalam bentuk cerita",
+  "scripts": {
+    "semak": "node tools/semak_pc.mjs",
+    "semak:skill": "node tools/semak_skill.mjs",
+    "preview": "node tools/serve.mjs"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": { "puppeteer-core": "24.43.1" }
+}

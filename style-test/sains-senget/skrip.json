@@ -1,0 +1,78 @@
+{
+  "tajuk": "Kenapa ais terapung?",
+  "klip": {
+    "c1": "Kenapa ais terapung dalam teh?",
+    "c2": "Sebenarnya, bila air membeku, ia mengembang sembilan peratus.",
+    "c3": "Jadi pada saiz yang sama, ais lebih ringan daripada air.",
+    "c4": "Maksudnya, kalau korang bekukan rumah sendiri,",
+    "c5": "korang boleh sampai Langkawi tanpa keluar rumah, tanpa keluar duit."
+  },
+  "merah": [
+    "c5:duit."
+  ],
+  "ekor": 0.75,
+  "bunyi": [
+    {
+      "fail": "ais.mp3",
+      "pada": "c1:ais",
+      "geser": -0.2,
+      "db": -14
+    },
+    {
+      "fail": "beku.mp3",
+      "pada": "c2:membeku",
+      "geser": 0,
+      "db": -12
+    },
+    {
+      "fail": "ting.mp3",
+      "pada": "c2:sembilan",
+      "geser": 0,
+      "db": -13
+    },
+    {
+      "fail": "timbang.mp3",
+      "pada": "c3:ringan",
+      "geser": 0,
+      "db": -13
+    },
+    {
+      "fail": "rumah-beku.mp3",
+      "pada": "c4:bekukan",
+      "geser": 0.05,
+      "db": -9
+    },
+    {
+      "fail": "laut.mp3",
+      "pada": "c5:korang",
+      "geser": -0.1,
+      "db": -12
+    },
+    {
+      "fail": "langgar.mp3",
+      "pada": "c5:duit",
+      "geser": -1.0,
+      "db": 1
+    },
+    {
+      "fail": "jatuh.mp3",
+      "pada": "c5:duit",
+      "geser": -0.04,
+      "db": -3
+    },
+    {
+      "fail": "syiling.mp3",
+      "pada": "c5:duit",
+      "geser": 0.02,
+      "db": 0
+    }
+  ],
+  "thumb": {
+    "pada": "c1:teh",
+    "geser": 0,
+    "tajuk": [
+      "KENAPA AIS",
+      "TERAPUNG?"
+    ]
+  }
+}
