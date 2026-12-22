@@ -1,7 +1,10 @@
 # Bina scene/timings.json terus daripada vo.md + scene/scribe/cN.json (tanpa whisper):
 #   python tools/timings_scribe.py videos/<kategori>/<folder>
-import json,re,subprocess,io,sys,os
-os.chdir(sys.argv[1]); md=io.open('vo.md',encoding='utf-8').read(); out={}; a=.8
+import json,re,subprocess,io,sys,os,glob
+os.chdir(sys.argv[1]); md=io.open('vo.md',encoding='utf-8').read(); out={}
+# masa mula suara = LEAD dalam scene (video lama 0.8); 0.15 jika scene belum ada
+L=[m[1] for f in sorted(glob.glob('scene/*.js'),key=os.path.getmtime,reverse=True) for m in [re.search(r'\bLEAD\s*=\s*([\d.]+)',io.open(f,encoding='utf-8').read())] if m]
+LEAD=a=float(L[0]) if L else .15
 N=lambda w:re.sub(r'[^a-z0-9]','',w.lower())
 for m in re.finditer(r'(?ms)^## (c\d):.*?\n(.*?)(?=^## |^---)',md):
     c=m[1]; toks=' '.join(l[2:].strip() for l in m[2].splitlines() if l.startswith('>')).split()
@@ -17,4 +20,4 @@ for m in re.finditer(r'(?ms)^## (c\d):.*?\n(.*?)(?=^## |^---)',md):
     assert i==len(s),(c,'lebih perkataan',i,len(s))
     dur=float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',f'assets/vo/{c}.mp3']))
     out[c]={'dur':round(dur,3),'words':ws}; print(c,'START',round(a,2),'dur',round(dur,2)); a+=dur+.6
-json.dump(out,io.open('scene/timings.json','w',encoding='utf-8'),ensure_ascii=False,indent=1); print('jumlah klip',round(a-.6-.8,2))
+json.dump(out,io.open('scene/timings.json','w',encoding='utf-8'),ensure_ascii=False,indent=1); print('jumlah klip',round(a-.6-LEAD,2))
