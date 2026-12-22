@@ -5,7 +5,7 @@ Baca sebelum menulis setiap skrip. Fail ini mengandungi **peraturan**, bukan con
 ## Asas
 - Bahasa Melayu Malaysia yang betul dan jelas; ayat lengkap (subjek + predikat), faham bila didengar sekali.
 - Tenang dan informatif. Tiada lawak, seruan atau reaksi terkejut ("Hah!", "Rupanya!", "Anehnya", "Yang menariknya"). Guna penghubung biasa: "Namun", "Ingat,".
-- Hook: "Kalau korang …" kemudian "Sebenarnya, …". "Sebenarnya" sekali sahaja; pembetulan kedua guna "Hakikatnya".
+- Hook: nama topik dalam ayat pertama (fakta atau soalan mengejutkan), kemudian "Sebenarnya, …". Jangan mula dengan "Kalau korang sangka…". "Sebenarnya" sekali sahaja; pembetulan kedua guna "Hakikatnya".
 - "Korang" untuk penonton. Elak bahasa pasar ("gila", "power", "pulak", "dek je", "so").
 - "Dia" untuk haiwan, "ia" untuk benda tak hidup (termasuk makanan yang sudah dimasak). Elak "mereka" untuk haiwan; bila jamak, sebut namanya. Haiwan = "yang mana", bukan "siapa".
 - Perkataan harian, ayat lebih pendek: "jenis" (bukan "spesies"), "benda" (bukan "objek"), "maklumat" (bukan "data"), "pesanan" (bukan "isyarat"), "arah" (bukan "sudut").

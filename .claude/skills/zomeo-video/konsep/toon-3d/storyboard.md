@@ -13,7 +13,7 @@ Gaya: **A · Toon bergaris** (Three.js). 9:16. **Tiada manusia.** Semua tulisan 
 
 | Klip | Shot & kamera | Aksi | Grafik (teks bergaris + dalam scene) | Bunyi |
 |---|---|---|---|---|
-| **c1** Hook | <shot pembuka, kamera bergerak> | <aksi yang tunjuk fakta>, ✕ bergaris pada anggapan salah bila "Sebenarnya" | <teks label> | <sfx> |
+| **c1** Hook | <shot pembuka, kamera bergerak> | <aksi yang tunjuk fakta>, ✕ bergaris pada anggapan salah bila "Sebenarnya" | tajuk sejak frame 0: <NAMA TOPIK> / <pancingan pendek> | <sfx> |
 | **c2** | … | … | … | … |
 | **c3** | … | … | … Stamp **<ISTILAH>** | … |
 | **c4** | … | … | … Stamp **<ISTILAH>** | … |

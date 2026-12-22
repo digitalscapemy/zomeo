@@ -7,7 +7,7 @@ async function anggar() { const md = await (await fetch('../vo.md')).text(), o =
 const TR = await fetch('timings.json?v=' + Date.now());
 const TIM = TR.ok ? await TR.json() : await anggar();
 const ORDER = Object.keys(TIM);
-const LEAD = 0.8, GAP = 0.6, TAIL = 2.0;
+const LEAD = 0.15, GAP = 0.6, TAIL = 2.0;
 let acc = LEAD; const START = {};
 for (const c of ORDER) { START[c] = acc; acc += TIM[c].dur + GAP; }
 const TOTAL = acc - GAP + TAIL;

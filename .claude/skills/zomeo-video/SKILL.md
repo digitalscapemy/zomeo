@@ -44,7 +44,12 @@ Peraturan dalam fail ini terpakai untuk semua konsep. `KONSEP.md` menentukan rup
 
 ## 2. Struktur skrip (vo.md)
 7 klip `c1–c7`, ±250–310 perkataan (±2:00–2:20). Format fail: lihat `templates/vo.md`.
-- **c1 Hook**: "Kalau korang [anggapan biasa]…" lalu "Sebenarnya, [fakta sebenar]." Tiada "Hah!" atau reaksi terkejut.
+- **c1 Hook = 3–5 saat pertama**, ibarat tajuk: penonton mesti terus tahu video ini tentang apa.
+  1. **Sebut tajuk dahulu:** nama penuh topik disebut dalam ±2.5 s pertama. "Benda ini ada …" ✕ → "<Nama topik> ada …" ✓.
+  2. Ayat pertama = fakta atau soalan mengejutkan ≤ 10 perkataan, siap dalam ±3 s; kemudian tanda tanya pendek; kemudian "Sebenarnya, …" yang memberi separuh jawapan. Jangan mula dengan "Kalau korang sangka…". Tiada "Hah!" atau reaksi terkejut.
+  3. **Tulisan besar di skrin sejak frame 0 = tajuk:** baris 1 NAMA TOPIK (kuning), baris 2 pancingan pendek (putih), jumlah ≤ 7 perkataan, kekal ±3.5 s.
+  4. Suara mula pada 0.15 s. Frame 0 = gambar paling kuat dan sedang bergerak; satu kejadian besar siap sebelum ±3 s; sesuatu berubah setiap ±1 s.
+  5. Bunyi pendek pada saat 0 jika video ada kesan bunyi. Konsep yang ada aliran sendiri ikut `KONSEP.md` masing-masing.
 - **c2**: silap/salah faham + setup cerita.
 - **c3–c6**: satu fakta setiap klip: fakta → kenapa (nombor konkrit bila ada sumber) → contoh mudah → `Itulah [ISTILAH].` (stamp automatik dari perkataan selepas "Itulah").
 - **c7 Penutup**: rumusan + soalan komen ikut sasaran + "Follow <CHANNEL> untuk lebih banyak fakta [kategori] yang menarik!".

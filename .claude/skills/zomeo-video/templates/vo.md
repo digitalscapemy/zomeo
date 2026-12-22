@@ -13,8 +13,10 @@
 ---
 
 ## c1: Hook
-> Kalau korang <anggapan biasa pasal haiwan ni>…
-> Sebenarnya, <fakta sebenar>.
+> <NAMA TOPIK> <fakta atau soalan mengejutkan, ≤ 10 perkataan, siap dalam 3 s>. <Tanda tanya pendek.>
+> Sebenarnya, <separuh jawapan>.
+
+**Teks skrin sejak frame 0:** <NAMA TOPIK> / <pancingan pendek> (≤ 7 perkataan)
 
 ## c2: <Silap / setup>
 > <ayat penyambung jika bertukar tempat / masa>. <ayat pendek, bahasa mudah>.

@@ -14,7 +14,7 @@
 ## Scene (Three.js)
 - **Rangka:** salin `templat/` ke `videos/<folder>/scene/`, kemudian `bash scene/src/build.sh`. `a-asas.js` util, garis luar, sorotan · `b-dunia.js` tempat · `c-pelakon.js` model · `d-babak.js` masa, caption, kamera, babak, thumbnail · `e-player.js`. Edit di `src` sahaja, bukan `scene.js`. Tukar `JENAMA` dan semua yang bertanda `GANTI`.
 - **Preview sebelum VO:** tanpa `scene/timings.json`, masa dianggar daripada `vo.md`; tanpa mp3, ia senyap.
-- three.js dan font dari CDN (perlu internet). Canvas 540x960. `LEAD` 0.8, `GAP` 0.6, `TAIL` 2.0.
+- three.js dan font dari CDN (perlu internet). Canvas 540x960. `LEAD` 0.15, `GAP` 0.6, `TAIL` 2.0.
 - **Garis masa:** `TIM`, `START`, `WT('cN','perkataan')` (sauh perkataan; mesti wujud dalam skrip, konsol beri amaran "tiada perkataan"), `CAPS` caption, `KEY` perkataan berwarna. Cop muncul sendiri dari perkataan selepas "Itulah".
 - **Sorotan:** `hring()` gelang kecil dan `rip()` riak (ikut piksel, pudar ±1.3 s), `arrowAt()`, ✕/✓ 3D `m3px(XM|CHK, …)`, garis luar kuning bila disebut, malapkan latar, `num()` untuk satu nombor utama.
 - **Kamera bersambung:** `cam(sasaran, jarak, yaw, pitch)`; `BLEND` menyambung sempadan klip secara automatik (`JOINB`), atau guna satu laluan global. Kamera sentiasa bergerak.
