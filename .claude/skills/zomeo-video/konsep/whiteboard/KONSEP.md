@@ -59,10 +59,10 @@ Folder: `videos/<slug-channel>/NN-<slug>/{vo.md, storyboard.md, social.md, asset
 Setiap babak mesti ada **satu gerakan bermakna**. Tukar jenis gambar setiap babak (orang, carta, aliran, timbunan, perbandingan dua sisi); jangan dua babak berturut-turut dengan susun atur sama.
 
 ## VO
-- ElevenLabs `creative_generate_speech`: voice Mikhail `6olOdhsgLdwwt9DbIIyp`, model `eleven_v4`, `generations_count: 1`. Hantar **seluruh skrip sekali**, satu perenggan setiap babak, supaya nada bersambung → `assets/vo/c1.mp3`. Jangan jana semula tanpa sebab; setiap jana dicaj.
-- Nada: tenang dan yakin, seperti menerangkan kepada seorang kawan. Sasaran 110–125 perkataan seminit termasuk jeda; rentak semula jadi Mikhail sudah sesuai. Jangan percepatkan.
+- ElevenLabs `creative_generate_speech`: voice_id pilihan user (`suara.json`, `SKILL.md` bahagian 0), model `eleven_v4`, `generations_count: 1`. Hantar **seluruh skrip sekali**, satu perenggan setiap babak, supaya nada bersambung → `assets/vo/c1.mp3`. Jangan jana semula tanpa sebab; setiap jana dicaj.
+- Nada: tenang dan yakin, seperti menerangkan kepada seorang kawan. Sasaran 110–125 perkataan seminit termasuk jeda. Kekalkan rentak semula jadi suara; jangan percepatkan.
 - `creative_transcribe_audio` (`eleven_scribe_v1`, 0 kredit) → `scene/scribe/c1.json`. Enjin membandingkannya dengan skrip dan memberi amaran jika ada perkataan berbeza (= salah sebut).
-- Simpan asal sebagai `assets/vo/mentah.mp3`, kemudian kuatkan (VO Mikhail keluar ±−21 LUFS, terlalu perlahan untuk telefon). Masa perkataan tidak berubah:
+- Simpan asal sebagai `assets/vo/mentah.mp3`, kemudian kuatkan (VO mentah selalunya ±−21 LUFS, terlalu perlahan untuk telefon). Masa perkataan tidak berubah:
   `ffmpeg -y -i mentah.mp3 -af loudnorm=I=-15:TP=-1.5:LRA=7 -ar 44100 -b:a 192k c1.mp3` (MP4 akhir ±−17 LUFS)
 - Tiada muzik. Kesan bunyi hanya bila perlu (user 22 Dis 2026; lihat `SKILL.md`).
 

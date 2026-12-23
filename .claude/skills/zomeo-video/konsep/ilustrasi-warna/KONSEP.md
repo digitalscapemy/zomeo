@@ -1,7 +1,7 @@
 # Konsep: Ilustrasi Warna
 
 **Slug:** `ilustrasi-warna` · **Channel:** `<CHANNEL>` dari `jenama.json` · **Status:** draf (user belum menilai rupa) · **Asal:** user 23 Dis 2026: "konsep, animasi, watak prop, kena berbeza2 supaya x nampak bosan… background cerah, atau warna berbeza2 mengikut kesesuaian tajuk"
-**Rupa:** ilustrasi warna penuh dalam 11 gaya (kertas potong, pelan biru, bandar mini, poster cetak, resit panjang, siluet, peta laluan, meja dari atas, neon malam, keratan, papan permainan). Setiap video ada gaya, warna, watak, prop dan bentuk cerita sendiri. Yang kekal: tanda nama channel, sari kata, suara Mikhail, ajakan follow.
+**Rupa:** ilustrasi warna penuh dalam 11 gaya (kertas potong, pelan biru, bandar mini, poster cetak, resit panjang, siluet, peta laluan, meja dari atas, neon malam, keratan, papan permainan). Setiap video ada gaya, warna, watak, prop dan bentuk cerita sendiri. Yang kekal: tanda nama channel, sari kata, suara pilihan user (`suara.json`), ajakan follow.
 
 Aliran sendiri; tidak bercampur dengan Whiteboard. Fakta bersumber, bahasa dan kelulusan ikut `SKILL.md`. Tiada lawak, tiada muzik, tiada ikan (user), tiada jenama sebenar.
 

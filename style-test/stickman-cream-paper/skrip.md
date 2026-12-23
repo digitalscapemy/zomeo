@@ -1,6 +1,6 @@
 # Gaji: baru masuk, dah habis
 
-Bentuk: soalan sakit → 5 sebab → tindakan. Suara: Mikhail (`eleven_v4`), 70 perkataan. Tiada statistik digunakan; harga RM89/RM39/RM29 dalam gambar hanyalah contoh.
+Bentuk: soalan sakit → 5 sebab → tindakan. Suara: `eleven_v4`, 70 perkataan. Tiada statistik digunakan; harga RM89/RM39/RM29 dalam gambar hanyalah contoh.
 
 Baru gaji, tapi duit dah habis? Ini lima sebabnya.
 

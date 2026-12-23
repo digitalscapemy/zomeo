@@ -14,7 +14,7 @@ Skill ini mengajar **cara membuat**. Ia tidak mengandungi topik, tajuk atau skri
 
 **Windows dan Mac:** semua arahan `bash` di bawah berjalan dalam Git Bash (Windows) atau Terminal (Mac). Di Mac guna `python3` jika `python` tiada. Komputer baharu: ikut `README.md`, kemudian `npm run semak`. Jangan tulis laluan tetap (`C:\...`, `/Users/...`) dalam kod atau arahan; guna laluan dari akar repo.
 
-## 0. Pilih konsep dan jenama (langkah pertama, wajib)
+## 0. Pilih konsep, jenama dan suara (langkah pertama, wajib)
 ### Konsep
 Konsep = gaya visual video. Satu folder setiap konsep dalam `konsep/`; senarai dan nama dalam `konsep/README.md`.
 1. Baca `konsep/README.md`.
@@ -33,6 +33,15 @@ Skill ini tidak mengandungi jenama. `<CHANNEL>` = nama channel atau brand **user
 3. Tulis jawapan dalam `jenama.json` (kekalkan kunci lain) supaya tidak ditanya lagi untuk konsep itu. "Tanpa jenama" = `""`: tiada tanda, dan ajakan menjadi "Follow untuk lebih banyak …".
 4. Enjin konsep membaca fail itu sendiri. Toon 3D: isi `JENAMA` dalam `scene/src/d-babak.js`.
 5. User mahu nama lain untuk satu video sahaja: tetapkan dalam video itu (`jenama`, `tanda` atau `tera`, lihat `KONSEP.md`), bukan dalam `jenama.json`.
+
+### Suara
+Skill ini tidak menetapkan suara. User memilih suara ElevenLabs sendiri.
+1. Baca `suara.json` di akar repo (fail PC user, gitignore). Guna kunci slug konsep; jika tiada, guna `lalai`. Nilai = satu suara, atau senarai suara untuk konsep berbilang watak.
+   ```json
+   { "lalai": { "nama": "<Nama Suara>", "voice_id": "<id>" }, "<slug-konsep>": [{ "nama": "<Nama Suara>", "voice_id": "<id>", "sesuai": "<watak>" }] }
+   ```
+2. Tiada fail, atau tiada suara untuk konsep itu: panggil `creative_list_voices` (suara user sendiri, dan `languages: ["ms"]` atau `["en"]` ikut bahasa video), kemudian **tanya user nak suara mana** guna AskUserQuestion: 3–4 pilihan dengan nama, jantina dan nada. User boleh menyebut nama atau ID suara lain, termasuk suara klon miliknya. Jangan pilih sendiri dan jangan ambil ID daripada contoh dalam repo.
+3. Tanya sebelum menjana VO (boleh bersama soalan konsep dan jenama), kemudian simpan jawapan dalam `suara.json` supaya tidak ditanya lagi.
 
 Peraturan dalam fail ini terpakai untuk semua konsep. `KONSEP.md` menentukan rupa; jika ia sengaja menetapkan sesuatu yang berbeza tentang rupa, `KONSEP.md` yang menang. Jika `KONSEP.md` ada bahagian "Konsep ini ada aliran sendiri", ikut aliran itu sebagai ganti bahagian 2–8. Peraturan fakta, bahasa dan kelulusan tidak boleh diubah oleh konsep.
 
@@ -79,7 +88,7 @@ Guna `storyboard.md` dalam folder konsep: lokasi tunggal, senarai pelakon (rupa 
 
 ## 4. VO (ElevenLabs)
 - Semak dahulu: `diff vo-draf.md vo.md` (edit user), tiada perkataan Indonesia, "dia" haiwan / "ia" objek, 7 klip, ±250–310 perkataan.
-- Voice **Mikhail** `6olOdhsgLdwwt9DbIIyp`, model `eleven_v4`, `generations_count: 1`. Satu flow setiap video: `creative_create_flow` ("<CHANNEL> NN <tajuk> VO"), kemudian satu `creative_generate_speech` setiap klip dengan `flow_id` itu (teks tanpa tanda petik, nombor dalam perkataan). ±1,000 kredit setiap video.
+- Suara: `voice_id` pilihan user daripada `suara.json` (bahagian 0), model `eleven_v4`, `generations_count: 1`. Satu flow setiap video: `creative_create_flow` ("<CHANNEL> NN <tajuk> VO"), kemudian satu `creative_generate_speech` setiap klip dengan `flow_id` itu (teks tanpa tanda petik, nombor dalam perkataan). ±1,000 kredit setiap video.
 - Setiap panggilan dicaj. Jangan jana semula "saja cuba"; hanya bila Scribe pun dengar perkataan yang salah, atau user tukar ayat (jana klip itu sahaja, simpan yang lama di `assets/vo/lama/`).
 - **Scribe setiap klip** (0 kredit): `creative_transcribe_audio`, model `eleven_scribe_v1`, `connect_from` = id nod TTS klip itu. `creative_get_flow_run_status` beri URL audio + `words_download_url`.
 - Muat turun dengan `curl` (petik URL penuh): audio → `assets/vo/cN.mp3`, perkataan → `scene/scribe/cN.json`. Tulis `assets/vo/vo-ids.txt`: baris 1 flow id, kemudian `cN <id generation> | <id nod TTS>`. Jangan simpan URL bertandatangan dalam repo.

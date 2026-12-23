@@ -53,7 +53,7 @@ Folder: `videos/<slug-channel>/NN-<slug>/{vo.md, skrip.json, adegan.py, vo/, bun
 - "korang", ayat lengkap, perkataan harian. Istilah sains palsu hanya untuk mekanisme "Istilah palsu", dan mesti jelas mengarut.
 
 ## Suara
-- Pencerita tunggal: **Mikhail** `6olOdhsgLdwwt9DbIIyp`, `eleven_v4`, `generations_count: 1`. **Satu penjanaan untuk seluruh skrip**, bukan satu setiap ayat, supaya nadanya bersambung.
+- Pencerita tunggal: suara pilihan user (`suara.json`, `SKILL.md` bahagian 0), `eleven_v4`, `generations_count: 1`. **Satu penjanaan untuk seluruh skrip**, bukan satu setiap ayat, supaya nadanya bersambung.
 - Tag di depan: `[deadpan]` atau `[matter-of-fact]`. Laju ±150–165 perkataan seminit, hampir tanpa jeda. Ayat gila disebut **sama tenang** dengan ayat sains. Jangan tekankan perkataan terakhir.
 - Simpan di `vo/mentah.mp3` + ID dalam `vo/vo-ids.txt`, kemudian:
   `tools/.venv/Scripts/python <konsep>/enjin/suara.py videos/<slug-channel>/<folder>` (Mac: `tools/.venv/bin/python`). Ia memendekkan setiap senyap kepada ±0.13 s, menyamakan aras, mendengar semula dan menulis `vo/masa.json`. `SEMAK:` = dengar sendiri bahagian itu.

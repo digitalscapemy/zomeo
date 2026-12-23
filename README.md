@@ -93,7 +93,7 @@ Jalankan `source .venv/bin/activate` setiap kali anda membuka Terminal baharu.
 5. Tonton preview dalam pelayar, kemudian minta Claude merender.
 
 > [!TIP]
-> Skill ini ditetapkan kepada suara pemilik repo. Beritahu Claude suara ElevenLabs yang anda mahu sebelum meluluskan skrip.
+> Anda memilih suara ElevenLabs sendiri. Claude menunjukkan beberapa pilihan pada kali pertama, atau beri nama suara anda, termasuk suara klon anda sendiri.
 
 ## Cara ia berfungsi
 
@@ -143,7 +143,7 @@ videos/                       video anda (dicipta semasa digunakan)
 
 Folder `videos/` diabaikan oleh git, jadi video anda kekal dalam komputer sendiri. **Buat sandaran berasingan**, kerana ia tidak dimuat naik ke GitHub.
 
-Nama channel anda disimpan dalam `jenama.json` di akar repo, yang diisi oleh Claude selepas anda menjawab. Untuk menyimpan peraturan sendiri, cipta `CLAUDE.local.md`. Git mengabaikan kedua-duanya.
+Nama channel disimpan dalam `jenama.json` dan suara pilihan dalam `suara.json`, di akar repo. Claude mengisinya selepas anda menjawab. Untuk menyimpan peraturan sendiri, cipta `CLAUDE.local.md`. Git mengabaikan ketiga-tiganya.
 
 ## Masalah biasa
 

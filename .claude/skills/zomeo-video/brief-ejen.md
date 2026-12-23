@@ -1,6 +1,6 @@
 # Brief ejen: satu ejen = satu video
 
-Sesi utama isi: nama channel (dari `jenama.json`; ejen jangan tanya), topik, konsep (sudah dipilih user; ejen jangan tanya), folder, kategori, flow id, kebenaran render (ya/tidak), apa yang sudah siap (skrip / VO), dan panduan visual ringkas setiap klip.
+Sesi utama isi: nama channel (dari `jenama.json`) dan suara (dari `suara.json`; ejen jangan tanya), topik, konsep (sudah dipilih user; ejen jangan tanya), folder, kategori, flow id, kebenaran render (ya/tidak), apa yang sudah siap (skrip / VO), dan panduan visual ringkas setiap klip.
 
 ## Baca dulu
 - `SKILL.md` (semua peraturan + langkah), `konsep/<slug>/KONSEP.md`, `gaya-bahasa.md`.

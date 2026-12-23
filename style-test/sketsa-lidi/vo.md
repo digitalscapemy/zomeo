@@ -1,6 +1,6 @@
 # Contoh: Dah Atas Jalan!
 
-**Konsep:** Sketsa Lidi · **Status:** lulus, suara siap (Man = Mikhail, Zul = Ashraf; c1 dan c3 berbunyi melalui telefon)
+**Konsep:** Sketsa Lidi · **Status:** lulus, suara siap (dua suara berlainan; c1 dan c3 berbunyi melalui telefon)
 **Mekanisme:** Bongkar. **Kejutan:** kawan yang menelefon itu sudah berdiri di pintu bilik dan nampak dia memeluk bantal.
 
 | # | Siapa | Baris | Muka + tangan | Kamera |

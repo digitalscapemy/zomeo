@@ -80,11 +80,11 @@ Bahasa: Bahasa Melayu Malaysia santai tetapi betul, "korang" untuk penonton. Jan
 
 ## VO
 
-- `creative_generate_speech`: voice_id `6olOdhsgLdwwt9DbIIyp` (Mikhail), model `eleven_v4`, `generations_count: 1`. Hantar **seluruh skrip sekali**, satu perenggan setiap bahagian, supaya nada bersambung. Jangan jana semula tanpa sebab; setiap kali guna kredit.
+- `creative_generate_speech`: voice_id pilihan user (`suara.json`, `SKILL.md` bahagian 0), model `eleven_v4`, `generations_count: 1`. Hantar **seluruh skrip sekali**, satu perenggan setiap bahagian, supaya nada bersambung. Jangan jana semula tanpa sebab; setiap kali guna kredit.
 - `creative_get_generations` → muat turun ke `vo/mentah.mp3`.
 - `creative_transcribe_audio` (`eleven_scribe_v1`, `connect_from` = node VO, 0 kredit) → muat turun `words_download_url` ke `vo/words.json`. Bandingkan teks dengan skrip: perkataan yang berbeza bermakna salah sebut.
 - Jangan guna faster-whisper untuk timing: lambat pada CPU dan tersasar.
-- Kekalkan `"laju": 1.0`. Mikhail bercakap kira-kira 127 perkataan seminit, dan itu rentak semula jadinya.
+- Kekalkan `"laju": 1.0`. Biar suara bercakap pada rentak semula jadinya (sasaran ±110–130 perkataan seminit).
 - Guna `"jeda"` dalam spec supaya penonton sempat hadam: ±0.5 s sebelum setiap "Nombor X" dan sebelum penutup, ±0.2 s antara ayat dalam sebab yang sama. TTS sendiri hanya memberi jeda ±0.4 s, terlalu rapat untuk senarai.
 
 ## Visual

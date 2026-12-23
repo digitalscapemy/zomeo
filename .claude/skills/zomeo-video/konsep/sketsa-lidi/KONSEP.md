@@ -57,21 +57,8 @@ Folder: `videos/<slug-channel>/NN-<slug>/{vo.md, social.md, assets/vo/, scene/{i
 
 ## Suara
 - Satu baris = satu fail = `cN`, ikut turutan baris yang ada `kata`. Satu suara tetap setiap watak; dua suara mesti mudah dibezakan. Model `eleven_v4`, `generations_count: 1`.
-- **Lebih daripada satu watak: boleh guna suara orang lain selain Mikhail** (user 22 Dis 2026). Pilih sendiri yang paling sesuai dengan umur dan sifat watak, dan sebut dalam draf skrip siapa guna suara apa.
-
-| Suara (ElevenLabs) | ID | Sesuai untuk |
-|---|---|---|
-| Mikhail | `6olOdhsgLdwwt9DbIIyp` | watak utama lelaki |
-| Ashraf | `NHFTLozDZneDWyQjRGAO` | lelaki muda, santai |
-| Hadi | `J7ugyyiFOUHAEhlwZk7R` | bertenaga, kartun |
-| Haziq | `8Qm4VbPhXBhuIB0GJVYO` | lelaki pertengahan umur |
-| Imran | `3jxi1CZwNEucz07D3nOw` | lelaki matang (bos, doktor) |
-| Weng Honn | `lMNPzMVO3MrnMWvucOjg` | loghat Cina Malaysia |
-| Aisyah | `qAJVXEQ6QgjOQ25KuoU8` | perempuan, ekspresif |
-| Vyrantinie | `Iz6sgrDWkBkgxoO7eJ3r` | perempuan muda |
-| Gierose | `oY2R1uwdLgzzd4CTREYh` | perempuan pertengahan umur (mak) |
-
-  Suara lain: `creative_list_voices` (`languages: ["ms"]`).
+- **Setiap watak ada suara sendiri**, dipilih oleh user (`suara.json` kunci `sketsa-lidi`, `SKILL.md` bahagian 0). Padankan suara dengan umur dan sifat watak, dan sebut dalam draf skrip siapa guna suara apa.
+- Suara yang ada tidak sesuai untuk satu watak: cadangkan 2–3 daripada `creative_list_voices` (`languages: ["ms"]`), biar user pilih, kemudian tambah dalam `suara.json`.
 - Nada ikut watak, dengan satu tag di depan ayat: `[casual]`, `[confident]`, `[suspicious]`, `[deadpan]`. Punchline disebut **paling tenang** (`[deadpan]`). `[smug]` pernah menambah lebih 1 s bunyi sebelum perkataan pertama; potong dengan `mula`.
 - Simpan fail asal di `assets/vo/mentah/cN.mp3` dan ID dalam `assets/vo/vo-ids.txt`, kemudian:
   `tools/.venv/Scripts/python .claude/skills/zomeo-video/konsep/sketsa-lidi/enjin/suara.py videos/<folder>` (Mac: `tools/.venv/bin/python`)

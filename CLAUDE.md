@@ -11,7 +11,7 @@ videos/<kategori>/NN-<slug>/  hasil pengguna; dalam PC sahaja (gitignore)
 ```
 
 - Video baharu, skrip, scene, render atau thumbnail: guna skill `zomeo-video`.
-- Nama channel setiap konsep: `jenama.json` (gitignore; skill bertanya dan mengisinya). Rekod video dan peraturan sendiri: `CLAUDE.local.md` (gitignore, cipta jika tiada). Bukan di sini, dan tiada nama jenama dalam skill.
+- Nama channel setiap konsep: `jenama.json`; suara: `suara.json` (gitignore; skill bertanya dan mengisinya). Rekod video dan peraturan sendiri: `CLAUDE.local.md` (gitignore, cipta jika tiada). Bukan di sini, dan tiada nama jenama dalam skill.
 - Bahasa: Bahasa Melayu Malaysia atau English. Bahasa Indonesia tidak digunakan.
 - Repo mesti berjalan di Windows dan Mac: tiada laluan tetap dalam kod. Semak: `npm run semak` dan `npm run semak:skill`.
 - Jangan commit video, idea, suara, bahan rujukan orang lain atau kunci API.
