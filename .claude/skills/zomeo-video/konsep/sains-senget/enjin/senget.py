@@ -210,13 +210,15 @@ def dawai(saiz, pos, m, r=.006, induk=None):
     return k
 
 
-def teks(tulisan, saiz=.2, pos=(0, 0, 0), m=None, tebal=.01, putar=(90, 0, 0), fon=None, induk=None):
+def teks(tulisan, saiz=.2, pos=(0, 0, 0), m=None, tebal=.01, putar=(90, 0, 0), fon=None, induk=None, cetak=False):
+    """cetak=True: hiasan yang tercetak pada benda (nombor kalendar, surat berterbangan), bukan untuk dibaca; semakan zon melangkaunya."""
     c = bpy.data.curves.new('teks', 'FONT'); c.body = tulisan; c.size = saiz; c.align_x = 'CENTER'; c.align_y = 'CENTER'; c.extrude = tebal; c.bevel_depth = 0
     c.font = bpy.data.fonts.load(fon or os.path.join(os.path.dirname(__file__), '..', 'assets', 'fon', 'Poppins-Bold.ttf'), check_existing=True)
-    o = bpy.data.objects.new('teks', c); bpy.context.collection.objects.link(o); o.location = pos; o.rotation_euler = Euler(map(D, putar)); o.data.materials.append(m) if m else None; o.parent = induk; return o
+    o = bpy.data.objects.new('cetak' if cetak else 'teks', c); bpy.context.collection.objects.link(o); o.location = pos; o.rotation_euler = Euler(map(D, putar)); o.data.materials.append(m) if m else None; o.parent = induk; return o
 
 
 FOLDER = '.'          # folder video (diisi oleh jalan.py)
+MUKA = []             # (objek, (x0, x1, z0, z1, y) setempat, objek yang disorok bila tiada muka): dibaca oleh ukur.py
 
 
 def gambar(fail, lebar, pos=(0, 0, 0), putar=(90, 0, 0), induk=None, nyala=0):
@@ -393,6 +395,7 @@ class MatUji:
         J['dada'] = d = kosong((0, 0, .15), b); bola((.175, .115, .20), (0, 0, .17), k, d); s._tanda(d, (0, -.108, .20), .05, h, p)
         J['leher'] = l = kosong((0, 0, .36), d); silinder(.045, .10, (0, 0, .02), h, induk=l); bola((.108, .122, .148), (0, -.008, .185), k, l)
         for sx in (-1, 1): bola((.013, .008, .017), (sx * .042, -.121, .20), h, l); s._tanda(l, (sx * .108, 0, .19), .036, h, p, sisi=sx)
+        MUKA.append((l, (-.10, .10, .05, .32, -.12), l))
         for n, sx in (('Ki', 1), ('Ka', -1)):
             J['bahu' + n] = a = kosong((sx * .195, 0, .285), d); bola(.056, (0, 0, 0), h, a); s._anggota(a, .27, .046, .040, k)
             J['siku' + n] = e = kosong((0, 0, -.28), a); bola(.040, (0, 0, 0), h, e); s._anggota(e, .23, .040, .030, k); bola((.030, .042, .062), (0, 0, -.285), h, e); bola((.013, .015, .034), (-sx * .012, -.040, -.262), h, e)
@@ -441,7 +444,7 @@ class Pokai(MatUji):
             bola((.070, .040, .082), (x, -.062, .335), bahan('putih', .25), b); p = kosong((x, -.094, .325), b); bola((.027, .012, .033), (0, 0, 0), h, p); bola((.008, .005, .009), (.009, -.010, .013), bahan('putih', nyala=1), p); s.mata.append(p)
             q = larik([(math.cos(D(a)), math.sin(D(a))) for a in range(12, 90, 6)] + [(.001, 1)], (x, 0, 0), k, 40, l); q.scale = (.077, 1, 1)
             tiub([(x - .058, -.082, .447 + (-.006 if x < 0 else .010)), (x, -.090, .455), (x + .058, -.082, .447 + (.010 if x < 0 else -.006))], .009, g, b)
-        s.mulut = tiub([(-.045, -.066, .195), (0, -.068, .199), (.045, -.066, .195)], .007, g, b)
+        s.mulut = tiub([(-.045, -.066, .195), (0, -.068, .199), (.045, -.066, .195)], .007, g, b); MUKA.append((b, (-.165, .165, .17, .465, -.10), s.mata[0]))
         for n, sx in (('Ki', 1), ('Ka', -1)):
             J['bahu' + n] = a = kosong((sx * .315, 0, .38), b); bola(.040, (0, 0, 0), g, a); s._anggota(a, .27, .034, .030, g)
             J['siku' + n] = f = kosong((0, 0, -.28), a); bola(.031, (0, 0, 0), g, f); s._anggota(f, .24, .031, .026, g); bola((.040, .052, .062), (0, 0, -.285), c, f); bola((.017, .020, .036), (-sx * .022, -.044, -.262), c, f); silinder(.036, .022, (0, 0, -.232), c, .008, induk=f)

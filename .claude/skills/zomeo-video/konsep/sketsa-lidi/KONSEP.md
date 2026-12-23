@@ -92,7 +92,10 @@ Boleh ditonton bersama keluarga. Tiada: curang, seks, bentuk badan, mengejek jan
 ## Semak dan render
 ```bash
 node tools/still.mjs videos/<folder> $(seq 0 0.5 14) --sheet
+node .claude/skills/zomeo-video/konsep/sketsa-lidi/enjin/semak-teks.mjs videos/<folder>   # zon selamat + teks menutup muka
 node tools/thumb.mjs videos/<folder>        # lalai: saat jeritan (thumb: <saat> untuk ubah)
 bash tools/render_lock.sh videos/<folder> NN-Tajuk-60fps.mp4   # selepas diminta; perlu semua cN.mp3
 ```
+**Zon selamat satu video untuk Shorts, Reels dan TikTok:** enjin meletakkan caption di atas ±470 px terbawah (nama channel + description), sebelah kiri butang (±180 px kanan), dan tajuk + tanda di bawah bar aplikasi. Caption naik sendiri bila menutup muka. Jangan letak teks atau benda penting cerita di luar zon ini.
+
 Baiki setiap `SEMAK:`. Kemudian: punchline faham tanpa bunyi? tangan melintang di muka? siku terpotong di tepi? kaki terapung atau tenggelam dalam perabot? rambut menutup tajuk semasa rapat? caption menutup benda penting? Preview: `http://localhost:8780/videos/<folder>/scene/index.html`.

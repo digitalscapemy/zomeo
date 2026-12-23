@@ -1,7 +1,7 @@
 # Konsep: Stickman Cream Paper
 
 **Slug:** `stickman-cream-paper` · **Status:** sedia
-**Channel:** `<CHANNEL>` daripada user (`SKILL.md` bahagian 0): skrin, VO, social.md dan hashtag. Jika nama itu disebut lain daripada ejaannya, tulis ejaan bunyi dalam teks TTS dan betulkan perkataan itu dalam `vo/words.json` supaya caption guna ejaan sebenar. Setiap video ada tera air nama channel di atas kanan dari frame pertama hingga akhir (`tera` dalam spec, lalai dari `jenama.json`); jangan letak gambar atau teks di kawasan itu (x > 690, y < 125).
+**Channel:** `<CHANNEL>` daripada user (`SKILL.md` bahagian 0): skrin, VO, social.md dan hashtag. Jika nama itu disebut lain daripada ejaannya, tulis ejaan bunyi dalam teks TTS dan betulkan perkataan itu dalam `vo/words.json` supaya caption guna ejaan sebenar. Setiap video ada tera air nama channel di atas kanan dari frame pertama hingga akhir (`tera` dalam spec, lalai dari `jenama.json`). Kedudukannya ditetapkan enjin (lihat "Zon selamat").
 **Rupa:** kertas krim kosong, orang lidi dakwat hitam + stiker ikon berwarna, tajuk hitam dengan satu kata kunci merah, caption sepatah-sepatah. Tiada muzik.
 **Sesuai untuk:** duit, gaji, hutang, simpanan, bisnes, kerja, tabiat dan keputusan harian. **Kurang sesuai untuk:** topik yang perlu tunjuk ruang, bahagian dalam atau gerakan sebenar (guna Toon 3D).
 **Contoh teknikal:** `style-test/stickman-cream-paper/` (`video.json`, `lembar.jpg`): untuk format fail dan rupa sahaja, jangan guna topik atau skripnya.
@@ -92,9 +92,26 @@ Bahasa: Bahasa Melayu Malaysia santai tetapi betul, "korang" untuk penonton. Jan
 - **Kanvas**: 12 warna kertas x 10 permukaan (lihat "Kelainan rupa"). Dakwat hitam, jadi latar mesti cerah. Satu latar sepanjang video, tiada potongan, tiada gerakan kamera.
 - **Dua keluarga gambar**: *orang lidi* hitam untuk emosi dan situasi; *ikon berwarna* untuk benda. Campur kedua-duanya, sebab orang lidi sahaja nampak kosong dan ikon sahaja nampak macam slaid.
 - **Tajuk**: Montserrat ExtraBold huruf besar, hitam, **satu** kata kunci merah tua. Hijau hanya untuk hal positif. Kalau semua merah, tiada yang menonjol.
-- **Caption**: satu perkataan pada satu masa, merah tua, y ≈ 0.79. Duduk di atas butang Reels/TikTok.
+- **Caption**: satu perkataan pada satu masa, merah tua, garis dasar y 1400. Kedudukannya sama sepanjang video.
 - **Penanda nombor**: "NO. 1" kekal di atas sepanjang isi itu, atau ikon jari.
 - **1 hingga 4 benda** setiap skrin. Selebihnya ruang kosong.
+
+### Zon selamat
+Satu fail untuk YouTube Shorts, Reels (Facebook + Instagram) dan TikTok; jangan buat versi berasingan. Piksel pada 1080x1920:
+
+| Teks | Kedudukan |
+|---|---|
+| Semua teks | y 180–1450, x 40–1040; di bawah y 840, x tidak melebihi 900 (lajur butang aplikasi) |
+| Nama channel | kanan atas, y 216, tepi kanan x 1020, dari frame pertama hingga akhir |
+| Tajuk | baris pertama pada y 328, di bawah nama channel; tulisan dikecilkan jika terlalu lebar |
+| Subtitle | tengah, garis dasar y 1400, lebar maksimum 690 |
+| Label, nombor, carta, "Follow" | zon yang sama |
+
+- `render.py` memetakan koordinat spec ke dalam zon ini sendiri (`ZON`, `zon_selamat()`), dengan satu skala untuk seluruh video. Gambar dan label tamat pada y 1304, jadi subtitle tidak perlu beralih. Tulis spec seperti biasa; ubah had dalam enjin, bukan dalam setiap video.
+- Tajuk pembuka sentiasa di atas gambar. Label babak lain boleh berada di bawah gambar.
+- Teks tidak boleh menutup muka atau benda utama. Gambar yang mengandungi tulisan (carta, papan tanda) mesti ada `"tulisan": true` supaya had teks terpakai padanya.
+- Gambar tanpa tulisan boleh melepasi x 900, tetapi jangan letak bahagian penting di situ.
+- **Wajib sebelum render:** `python ".claude/skills/zomeo-video/konsep/stickman-cream-paper/scripts/semak_teks.py" <projek>` mesti `lulus`; kemudian tengok helaian bertanda kawasan aplikasi dengan `<projek> --ui <projek>/export/zon.jpg`.
 
 Pilih cara masuk ikut makna, bukan rawak:
 

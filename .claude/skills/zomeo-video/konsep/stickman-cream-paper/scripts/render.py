@@ -9,6 +9,7 @@
 Perlu: Pillow, numpy, ffmpeg. Format spec: ../spec.md
 """
 import argparse, json, math, os, re, subprocess, sys, wave
+from functools import lru_cache
 from multiprocessing import Pool
 from pathlib import Path
 import numpy as np
@@ -26,6 +27,12 @@ WARNA = {"hitam": HITAM, "merah": MERAH, "hijau": HIJAU, "putih": (255, 255, 255
 MASUK = {"naik", "sapu", "jatuh", "pudar", "cop", "taip", "terus"}
 JENIS = {"img", "teks", "pangkah", "panah", "bulat"}
 KOSONG = 0.10   # kanvas kosong antara beat (3 frame)
+# Zon selamat Shorts + Reels + TikTok (piksel 1080x1920). Koordinat spec dipetakan ke dalamnya oleh zon_selamat().
+ZON = {"atas": 180, "bawah": 1450, "kiri": 40, "kanan": 1040, "butang": 900, "butang_dari": 840}
+TERA_X, TERA_Y = 1020, 216                 # tepi kanan dan garis dasar nama channel
+TAJUK_Y = 292                              # tengah baris pertama tajuk (garis dasar y 328 pada saiz 100)
+CAPTION_Y, CAPTION_LEBAR = 1400, 690       # garis dasar dan lebar maksimum subtitle
+ISI_BAWAH = 1304                           # gambar dan label tamat di sini, di atas subtitle
 AWAL = 0.06     # visual mendahului perkataan sedikit supaya terasa serentak
 
 
@@ -102,9 +109,9 @@ def channel(slug):
 def tera(teks):
     """Tera air jenama di atas kanan, di atas semua gambar, dari frame pertama hingga akhir."""
     im = Image.new("RGBA", (W, H)); g, f = ImageDraw.Draw(im), font("Montserrat-ExtraBold.ttf", 40)
-    x = W - 84
+    x = TERA_X
     for c in reversed(teks):
-        g.text((x, 118), c, font=f, fill=HITAM + (150,), anchor="rs"); x -= f.getlength(c) + 3
+        g.text((x, TERA_Y), c, font=f, fill=HITAM + (150,), anchor="rs"); x -= f.getlength(c) + 3
     return im
 
 
@@ -121,6 +128,90 @@ def pecah_warna(teks):
     return out
 
 
+def had_kanan(bawah):
+    """Tepi kanan untuk teks: lebih sempit di sebelah lajur butang aplikasi."""
+    return ZON["butang"] if bawah > ZON["butang_dari"] else ZON["kanan"]
+
+
+@lru_cache(maxsize=64)
+def gambar(fail):
+    im = Image.open(fail).convert("RGBA")
+    return im.crop(im.getchannel("A").getbbox())
+
+
+def saiz_gambar(d, asas):
+    im = gambar(asas / d["src"])
+    k = min(d.get("lebar", 0.7) * W / im.width, d.get("tinggi", 0.5) * H / im.height)
+    return im.width * k, im.height * k
+
+
+def zon_selamat(beat, asas):
+    """Petakan susun atur spec ke dalam zon selamat. Satu skala untuk seluruh video, jadi benda yang kekal tidak melompat."""
+    beat = json.loads(json.dumps(beat))
+    jenis = lambda d: d.get("jenis", "img")
+    def tinggi(d):
+        j = jenis(d)
+        if j == "img": return saiz_gambar(d, asas)[1]
+        if j == "teks": return d.get("saiz", 92) * (1.22 * d["teks"].count("\n") + 0.75)
+        if j == "bulat": return d.get("lebar", 0.3) * W
+        if j == "pangkah": return d["tinggi"] * H if "tinggi" in d else d.get("lebar", 0.6) * W
+        return 40
+    tengah = lambda d: (d["dari"][1] + d["ke"][1]) / 2 * H if jenis(d) == "panah" else d.get("y", 0.5) * H
+    def alih(d, dy):
+        if jenis(d) == "panah":
+            d["dari"][1] += dy; d["ke"][1] += dy
+        else:
+            d["y"] = d.get("y", 0.5) + dy
+    # Tajuk pembuka sentiasa di atas gambar. Beat yang berkongsi benda dengannya ikut sekali.
+    kunci = lambda b: {json.dumps(d, sort_keys=True) for d in b["item"]}
+    rantai = [beat[0]]
+    for a, b in zip(beat, beat[1:]):
+        if not kunci(a) & kunci(b): break
+        rantai.append(b)
+    def terbalik(b):
+        t = max((d for d in b["item"] if jenis(d) == "teks"), key=lambda d: d.get("saiz", 92), default=None)
+        lain = [d for d in b["item"] if jenis(d) == "img" and d.get("tinggi", 0.5) > 0.03]
+        return t if t and lain and all(tengah(d) + tinggi(d) / 2 <= tengah(t) for d in lain) else None
+    if terbalik(beat[0]):
+        for b in rantai:
+            t = terbalik(b)
+            if not t: continue
+            y0 = t["y"]
+            for d in b["item"]:
+                alih(d, 0.115 - y0 if d is t or jenis(d) == "img" and d.get("tinggi", 0.5) <= 0.03 and d["y"] > y0 else 0.08)
+    atas0 = 0.115 * H
+    # Gambar mengecil bersama skala; saiz teks kekal, jadi hadnya dikira berasingan.
+    semua = [d for b in beat for d in b["item"]]
+    k = (ISI_BAWAH - TAJUK_Y) / (0.70 * H - atas0)
+    for d in semua:
+        y, h, tetap = tengah(d) - atas0, tinggi(d) / 2, jenis(d) in ("teks", "bulat")
+        if y > 0: k = min(k, (ISI_BAWAH - TAJUK_Y - h * tetap) / (y + h * (not tetap)))
+    peta = lambda y: (TAJUK_Y + (y * H - atas0) * k) / H
+    for b in beat:
+        for d in b["item"]:
+            if jenis(d) == "panah":
+                d["dari"][1], d["ke"][1] = peta(d["dari"][1]), peta(d["ke"][1])
+                continue
+            d["y"] = peta(d.get("y", 0.5))
+            if jenis(d) == "img":
+                d["lebar"], d["tinggi"] = d.get("lebar", 0.7) * k, d.get("tinggi", 0.5) * k
+            elif jenis(d) == "pangkah":
+                d["lebar"] = d.get("lebar", 0.6) * k
+                if "tinggi" in d: d["tinggi"] *= k
+        # Gambar yang mengandungi tulisan (carta, papan tanda) ikut had teks; penanda di atasnya ikut beralih.
+        for d in [d for d in b["item"] if d.get("tulisan")]:
+            w, h = saiz_gambar(d, asas)
+            x, y, kanan = d.get("x", 0.5) * W, d["y"], had_kanan(d["y"] * H + h / 2)
+            if x + w / 2 <= kanan: continue
+            q = min(1, 2 * (kanan + 40 - x) / w); x2 = min(x, kanan - w * q / 2) / W
+            for e in b["item"]:
+                if jenis(e) in ("img", "pangkah") and e.get("x", 0.5) * W == x and abs(e["y"] - y) * H <= h / 2:
+                    e["x"], e["y"] = x2, y + (e["y"] - y) * q
+                    for m in ("lebar", "tinggi"):
+                        if m in e: e[m] *= q
+    return beat
+
+
 class Item:
     def __init__(s, d, asas):
         s.d, s.j = d, d.get("jenis", "img")
@@ -129,16 +220,16 @@ class Item:
         x, y = d.get("x", 0.5) * W, d.get("y", 0.5) * H
         s.kata = None
         if s.j == "img":
-            im = Image.open(asas / d["src"]).convert("RGBA")
-            im = im.crop(im.getchannel("A").getbbox())
+            im = gambar(asas / d["src"])
             k = min(d.get("lebar", 0.7) * W / im.width, d.get("tinggi", 0.5) * H / im.height)
             if d.get("balik"):
                 im = im.transpose(Image.FLIP_LEFT_RIGHT)
             s.im = im.resize((max(1, round(im.width * k)), max(1, round(im.height * k))), Image.LANCZOS)
         elif s.j == "teks":
-            s._teks(d)
+            x = s._teks(d, x, y)
         elif s.j == "bulat":
             r = round(d.get("lebar", 0.3) * W / 2)
+            y = max(y, ZON["atas"] + r)
             s.im = Image.new("RGBA", (4 * r, 4 * r))
             g = ImageDraw.Draw(s.im)
             g.ellipse((0, 0, 4 * r - 1, 4 * r - 1), fill=WARNA[d.get("warna", "terang")])
@@ -158,14 +249,17 @@ class Item:
             s.kotak = (round(x - s.im.width / 2), round(y - s.im.height / 2))
         s.x, s.y = x, y
 
-    def _teks(s, d):
+    def _teks(s, d, x, y):
         saiz = d.get("saiz", 92)
         baris = d["teks"].upper().split("\n")
+        kanan = had_kanan(y + saiz * (1.22 * len(baris) - 0.45) / 2)
+        had = d.get("lebar", 0.86) * W
+        had = min(had, 2 * (kanan - x), 2 * (x - ZON["kiri"])) if abs(x - W / 2) < 2 else min(had, kanan - ZON["kiri"])
         while True:
             f = font("Montserrat-ExtraBold.ttf", saiz)
             ruang = f.getlength(" ") * 0.92
             lebar = [sum(f.getlength(w) for w, _ in pecah_warna(b)) + ruang * (len(b.split()) - 1) for b in baris]
-            if max(lebar) <= d.get("lebar", 0.86) * W or saiz < 30:
+            if max(lebar) + 6 <= had or saiz < 30:
                 break
             saiz -= 2
         t = round(saiz * 1.22)
@@ -180,6 +274,16 @@ class Item:
                 g.text((cx, i * t + t / 2 + 4), w, font=f, fill=c, anchor="lm")
                 s.kata.append((round(cx) - 3, i * t, round(cx + f.getlength(w)) + 5, (i + 1) * t + 6))
                 cx += f.getlength(w) + ruang
+        s.saiz, s.lebar = saiz, max(lebar)
+        return min(max(x, ZON["kiri"] + s.im.width / 2), kanan - s.im.width / 2)
+
+    def garis_bawah(s, t):
+        """Garisan di bawah teks t ikut lebar dan kedudukan sebenar teks itu."""
+        q = min(1, t.lebar * 0.9 / s.im.width)
+        if q < 1: s.im = s.im.resize((round(s.im.width * q), max(1, round(s.im.height * q))), Image.LANCZOS)
+        dasar = t.y + (1.22 * t.d["teks"].count("\n") / 2 + 0.36) * t.saiz
+        s.x, s.y = t.x, max(s.y, dasar + s.im.height / 2 + 6)
+        s.kotak = (round(s.x - s.im.width / 2), round(s.y - s.im.height / 2))
 
     def lukis(s, kanvas, t):
         """t = saat sejak item mula masuk."""
@@ -290,7 +394,8 @@ class Video:
         s.kata = baru
         s.durasi = s.kata[-1][2] + s.d.get("ekor", 0.6)
         s.masalah = []
-        s.beat = []
+        s.beat, siap = [], {}
+        s.d["beat"] = zon_selamat(s.d["beat"], s.asas)
         for i, b in enumerate(s.d["beat"]):
             t0 = max(0, s.masa(b["kata"]) - AWAL - (KOSONG if i else 0))
             s.beat.append({"t": t0, "d": b, "item": []})
@@ -299,7 +404,9 @@ class Video:
             lama = {json.dumps(x.d, sort_keys=True) for _, x in (s.beat[i - 1]["item"] if i else [])}
             for d in b["d"]["item"]:
                 s.semak(i, d)
-                it = Item(d, s.asas)
+                kunci = json.dumps(d, sort_keys=True)   # benda yang sama dikongsi antara beat, kecuali garisan bawah teks
+                it = siap.get(kunci) or Item(d, s.asas)
+                if it.j != "img" or d["tinggi"] > 0.03: siap[kunci] = it
                 if "kata" in d:
                     t = s.masa(d["kata"]) - AWAL
                 else:
@@ -315,6 +422,11 @@ class Video:
                 if t >= b["tamat"]:
                     s.masalah.append(f"beat {i}: item {d.get('src') or d.get('teks')} masuk selepas beat tamat")
                 b["item"].append((t, it))
+            for _, g in b["item"]:
+                if g.j != "img" or g.d["tinggi"] > 0.03: continue
+                for _, t in b["item"]:
+                    if t.j == "teks" and abs(g.d.get("x", 0.5) - t.d.get("x", 0.5)) < 0.01 and 0 < g.y - t.y < t.im.height / 2 + 40:
+                        g.garis_bawah(t); break
         lt = s.d.get("latar", "krim")
         s.latar = kertas(LATAR[lt] if isinstance(lt, str) else tuple(lt), s.d.get("permukaan", "kosong"))
         if "tera" not in s.d: s.d["tera"] = channel("stickman-cream-paper").upper()
@@ -326,6 +438,13 @@ class Video:
             for a, c in zip(masa, masa[1:]):
                 if c - a > 2.6:
                     s.masalah.append(f"beat {i}: {c - a:.1f}s tanpa perubahan visual (had 2.6s) pada {a:.1f}s")
+
+    def caption(s, w, jarak=3):
+        """Font dan lebar satu perkataan subtitle; dikecilkan hanya jika melebihi had."""
+        z = s.d.get("caption_saiz", 74); f = s.fcap
+        while (L := sum(f.getlength(c) + jarak for c in w) - jarak) > CAPTION_LEBAR and z > 30:
+            z -= 2; f = font("Poppins-Bold.ttf", z)
+        return f, L
 
     def masa(s, k):
         if isinstance(k, (int, float)):
@@ -349,9 +468,9 @@ class Video:
             idx = max((i for i, w in enumerate(s.kata) if t >= w[1] - 0.03), default=0)
             w = s.kata[idx][0]
             w = w.upper() if s.cap == "kata" else w
-            g = ImageDraw.Draw(k); f = s.fcap; jarak = 3
-            L = sum(f.getlength(c) + jarak for c in w) - jarak
-            x, y = (W - L) / 2, s.d.get("caption_y", 0.79) * H
+            g = ImageDraw.Draw(k); jarak = 3
+            f, L = s.caption(w)
+            x, y = (W - L) / 2, CAPTION_Y
             for c in w:
                 g.text((x, y), c, font=f, fill=MERAH, anchor="ls"); x += f.getlength(c) + jarak
         if s.tera:

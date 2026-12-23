@@ -2,6 +2,7 @@
 
   blender -b --factory-startup -P <enjin>/jalan.py -- <folder> --masa 0.5,2,4 [--skala 50]     frame terpilih -> export/_still/
   blender -b --factory-startup -P <enjin>/jalan.py -- <folder> --semua [--skala 100]           semua frame    -> export/_frame/ (sambung jika terhenti)
+  blender -b --factory-startup -P <enjin>/jalan.py -- <folder> --zon                        ukur muka + tulisan -> export/zon.json (tiada render)
 Pilihan: --sampel 48   --simpan (tulis export/adegan.blend)
 """
 import sys, os, time; T0 = time.time()
@@ -43,7 +44,9 @@ def satu(f, keluar):
     t = time.time(); sc.render.filepath = keluar; bpy.ops.render.render(write_still=True); print(f'frame {f}: {time.time() - t:.1f}s', flush=True)
 
 
-if '--semua' in A:
+if '--zon' in A:
+    import ukur; ukur.ukur(V, M, sc, syot)
+elif '--semua' in A:
     D = os.path.join(V, 'export', '_frame'); os.makedirs(D, exist_ok=True)
     i, n = map(int, pil('--bahagian', '0/1').split('/')); u = math.ceil(sc.frame_end / n)      # setiap proses satu selang bersambung
     for f in range(1 + i * u, min(sc.frame_end, (i + 1) * u) + 1):
