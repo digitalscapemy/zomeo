@@ -1,7 +1,7 @@
 # Konsep: Sains Senget
 
 **Slug:** `sains-senget` · **Status:** sedia (rupa diluluskan user 22 Dis 2026: "Lulus") · **Contoh teknikal:** `style-test/sains-senget/` (kod dan rupa sahaja; jangan guna idea atau skripnya)
-**Channel:** **Berdooit** (user 22 Dis 2026: "Berdooit maksudnya berduit = ada duit"), bukan Zomeo. Logo dalam scene, thumbnail dan social.md konsep ini guna nama Berdooit.
+**Channel:** `<CHANNEL>` daripada user (`SKILL.md` bahagian 0). Logo dalam scene, tera air, thumbnail, social.md, hashtag dan ajakan follow guna nama itu; enjin membacanya daripada `jenama.json`.
 **Rupa:** animasi 3D lembut (Blender) yang nampak macam video sains serius. Pencerita sangat tenang. Sains di tengah **betul**, kemudian logik yang sama dibawa terlalu jauh, dan benda paling gila jatuh pada perkataan terakhir. Tamat serta-merta.
 **Sesuai untuk:** soalan "kenapa" tentang benda harian: makanan, rumah, kenderaan, alat, cuaca, badan, duit. **Kurang sesuai untuk:** penyakit, ubat, bencana sebenar, nasihat kewangan sebenar.
 
@@ -34,7 +34,7 @@ User beri tajuk → langkah 1–2, kemudian **tunjuk dan tunggu lulus**. "Buat t
 4. **Suara** selepas lulus, kemudian `suara.py`; semua gerak ikut perkataan sebenar secara automatik.
 5. **Semak → render → thumbnail → social.md → rekod**, tambah baris dalam `idea/terpakai/sains-senget.md` (akar repo; cipta jika tiada).
 
-Folder: `videos/berdooit/NN-<slug>/{vo.md, skrip.json, adegan.py, vo/, bunyi/, gambar/, social.md, export/}`. Tulis `**Konsep:** Sains Senget` dalam vo.md.
+Folder: `videos/<slug-channel>/NN-<slug>/{vo.md, skrip.json, adegan.py, vo/, bunyi/, gambar/, social.md, export/}`. Tulis `**Konsep:** Sains Senget` dalam vo.md.
 
 ## Skrip dan masa
 **15–25 saat, 40–65 perkataan, 4–7 ayat.** Had keras 33 s (hanya jika ceritanya benar dan pelik).
@@ -56,7 +56,7 @@ Folder: `videos/berdooit/NN-<slug>/{vo.md, skrip.json, adegan.py, vo/, bunyi/, g
 - Pencerita tunggal: **Mikhail** `6olOdhsgLdwwt9DbIIyp`, `eleven_v4`, `generations_count: 1`. **Satu penjanaan untuk seluruh skrip**, bukan satu setiap ayat, supaya nadanya bersambung.
 - Tag di depan: `[deadpan]` atau `[matter-of-fact]`. Laju ±150–165 perkataan seminit, hampir tanpa jeda. Ayat gila disebut **sama tenang** dengan ayat sains. Jangan tekankan perkataan terakhir.
 - Simpan di `vo/mentah.mp3` + ID dalam `vo/vo-ids.txt`, kemudian:
-  `tools/.venv/Scripts/python <konsep>/enjin/suara.py videos/berdooit/<folder>` (Mac: `tools/.venv/bin/python`). Ia memendekkan setiap senyap kepada ±0.13 s, menyamakan aras, mendengar semula dan menulis `vo/masa.json`. `SEMAK:` = dengar sendiri bahagian itu.
+  `tools/.venv/Scripts/python <konsep>/enjin/suara.py videos/<slug-channel>/<folder>` (Mac: `tools/.venv/bin/python`). Ia memendekkan setiap senyap kepada ±0.13 s, menyamakan aras, mendengar semula dan menulis `vo/masa.json`. `SEMAK:` = dengar sendiri bahagian itu.
 - **Kesan bunyi:** 4–8 bunyi kecil yang tepat pada gerak (plop, "ting" nombor, kaca, enjin, deru air), -9 hingga -14 dB; **satu bunyi besar** pada kejutan (-3 hingga +1 dB; semak gelombang: ia mesti sekuat suara atau lebih) yang terpotong bersama video. Tiada muzik. Jana sendiri (`creative_generate_in_flow`, `node_type: sfx`), simpan dalam `bunyi/mentah/`, kemaskan dengan `python <konsep>/enjin/bunyi.py <folder>` (puncak -3 dB, tiada senyap di depan; jadi nilai dB di atas sama untuk semua fail), senaraikan dalam `skrip.json`. Jangan ambil daripada video orang lain.
 
 ## Rupa
@@ -65,7 +65,8 @@ Folder: `videos/berdooit/NN-<slug>/{vo.md, skrip.json, adegan.py, vo/, bunyi/, g
 - **Bahan:** plastik, kayu, kaca lembut. Bucu bulat. Tiada garis luar. Warna pekat pada benda utama, latar tenang.
 - **Terangkan dengan benda, bukan tulisan:** rangka dawai diisi, keratan, penimbang, lapisan bertukar warna. Maksimum **satu** label (nombor) setiap video.
 - **Sorotan:** benda bertukar warna 0.5 s tepat pada namanya (`sorot`).
-- **Logo Berdooit** (`logo`) dicetak pada benda dalam scene, 2–4 kali sevideo, kecil, tidak pada saat kejutan. "oo" = dua syiling.
+- **Logo channel** (`logo`) dicetak pada benda dalam scene, 2–4 kali sevideo, kecil, tidak pada saat kejutan. Huruf terakhir kuning dan tersenget.
+- **Tera air channel** di atas kanan setiap video, dari frame pertama sampai akhir. `buat.py` menambahnya sendiri semasa `gabung`; kosongkan sudut itu (x > 780, y 130–240 pada 1080x1920) daripada label dan muka.
 - **Caption:** 1–3 perkataan, putih bergaris hitam, 75% tinggi. Hanya perkataan kejutan merah dan besar.
 
 ## Kamera dan gerak
@@ -82,11 +83,11 @@ Folder: `videos/berdooit/NN-<slug>/{vo.md, skrip.json, adegan.py, vo/, bunyi/, g
 
 ## Semak dan render
 ```bash
-python <konsep>/enjin/buat.py videos/berdooit/<folder> still 0.5,2,4 --skala 60     # dari dekat: tangan, sentuhan, logo
-python <konsep>/enjin/buat.py videos/berdooit/<folder> render --nama draf.mp4 --skala 50 --sampel 24
-python <konsep>/enjin/buat.py videos/berdooit/<folder> helaian                      # setiap 0.25 s
-python <konsep>/enjin/buat.py videos/berdooit/<folder> render --nama NN-Tajuk.mp4   # akhir: 1080x1920, 24 fps
-python <konsep>/enjin/buat.py videos/berdooit/<folder> thumb                        # soalan sahaja, jangan bocorkan hujung
+python <konsep>/enjin/buat.py videos/<slug-channel>/<folder> still 0.5,2,4 --skala 60     # dari dekat: tangan, sentuhan, logo
+python <konsep>/enjin/buat.py videos/<slug-channel>/<folder> render --nama draf.mp4 --skala 50 --sampel 24
+python <konsep>/enjin/buat.py videos/<slug-channel>/<folder> helaian                      # setiap 0.25 s
+python <konsep>/enjin/buat.py videos/<slug-channel>/<folder> render --nama NN-Tajuk.mp4   # akhir: 1080x1920, 24 fps
+python <konsep>/enjin/buat.py videos/<slug-channel>/<folder> thumb                        # soalan sahaja, jangan bocorkan hujung
 ```
 Draf boleh dibuat bila-bila masa; render akhir bila user minta. 24 fps ialah rupa konsep ini.
 Senarai semak:

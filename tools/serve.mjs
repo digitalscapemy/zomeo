@@ -1,6 +1,7 @@
 // Pelayan preview:  node tools/serve.mjs [port]   → http://localhost:8780/videos/<kategori>/<folder>/scene/index.html
 import http from 'node:http';
 import fs from 'node:fs';
+import { pipeline } from 'node:stream';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -18,7 +19,7 @@ http.createServer((req, res) => {
   if (r && +r[1] < size) {
     const a = +r[1], b = Math.min(size - 1, r[2] ? +r[2] : size - 1);
     res.writeHead(206, { ...h, 'Content-Range': `bytes ${a}-${b}/${size}`, 'Content-Length': b - a + 1 });
-    return fs.createReadStream(p, { start: a, end: b }).pipe(res);
+    return void pipeline(fs.createReadStream(p, { start: a, end: b }), res, () => {});
   }
-  res.writeHead(200, { ...h, 'Content-Length': size }); fs.createReadStream(p).pipe(res);
+  res.writeHead(200, { ...h, 'Content-Length': size }); pipeline(fs.createReadStream(p), res, () => {}); // tutup fail walaupun pelayar berhenti separuh jalan
 }).listen(PORT, '127.0.0.1', () => console.log(`preview: http://localhost:${PORT}/`));

@@ -88,7 +88,7 @@ Jalankan `source .venv/bin/activate` setiap kali anda membuka Terminal baharu.
    /zomeo-video <topik anda>
    ```
 
-3. Pilih konsep dan beritahu nama channel anda. Nama itu digunakan dalam suara penutup, teks skrin, thumbnail dan description.
+3. Pilih konsep, kemudian jawab channel atau brand apa yang akan menggunakannya. Nama itu dipakai dalam suara penutup, tanda atas kanan, thumbnail dan description. Setiap konsep boleh ada brand sendiri, dan Claude bertanya sekali sahaja bagi setiap konsep.
 4. Semak skrip dan storyboard. Balas `lulus`, atau minta perubahan.
 5. Tonton preview dalam pelayar, kemudian minta Claude merender.
 
@@ -143,7 +143,7 @@ videos/                       video anda (dicipta semasa digunakan)
 
 Folder `videos/` diabaikan oleh git, jadi video anda kekal dalam komputer sendiri. **Buat sandaran berasingan**, kerana ia tidak dimuat naik ke GitHub.
 
-Untuk menyimpan peraturan atau jenama sendiri, cipta `CLAUDE.local.md` di akar repo. Claude membacanya secara automatik, dan git mengabaikannya.
+Nama channel anda disimpan dalam `jenama.json` di akar repo, yang diisi oleh Claude selepas anda menjawab. Untuk menyimpan peraturan sendiri, cipta `CLAUDE.local.md`. Git mengabaikan kedua-duanya.
 
 ## Masalah biasa
 

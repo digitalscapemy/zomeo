@@ -1,9 +1,9 @@
 # Konsep: Stickman Cream Paper
 
 **Slug:** `stickman-cream-paper` · **Status:** sedia
-**Channel:** **Berdooit** (user 22 Dis 2026: "konsep cream paper semua guna brand Berdooit"), bukan Zomeo, dalam semua kategori. Skrin, VO, social.md dan hashtag guna Berdooit. Teks TTS dieja "Berduit" (cara sebut); caption dan skrin dieja "Berdooit", jadi tukar perkataan itu dalam `vo/words.json`.
+**Channel:** `<CHANNEL>` daripada user (`SKILL.md` bahagian 0): skrin, VO, social.md dan hashtag. Jika nama itu disebut lain daripada ejaannya, tulis ejaan bunyi dalam teks TTS dan betulkan perkataan itu dalam `vo/words.json` supaya caption guna ejaan sebenar. Setiap video ada tera air nama channel di atas kanan dari frame pertama hingga akhir (`tera` dalam spec, lalai dari `jenama.json`); jangan letak gambar atau teks di kawasan itu (x > 690, y < 125).
 **Rupa:** kertas krim kosong, orang lidi dakwat hitam + stiker ikon berwarna, tajuk hitam dengan satu kata kunci merah, caption sepatah-sepatah. Tiada muzik.
-**Sesuai untuk:** duit, gaji, hutang, simpanan, bisnes, kerja, tabiat; senarai "5 sebab", "3 kos", "5 kesilapan". **Kurang sesuai untuk:** topik yang perlu tunjuk ruang, bahagian dalam atau gerakan sebenar (guna Toon 3D).
+**Sesuai untuk:** duit, gaji, hutang, simpanan, bisnes, kerja, tabiat dan keputusan harian. **Kurang sesuai untuk:** topik yang perlu tunjuk ruang, bahagian dalam atau gerakan sebenar (guna Toon 3D).
 **Contoh teknikal:** `style-test/stickman-cream-paper/` (`video.json`, `lembar.jpg`): untuk format fail dan rupa sahaja, jangan guna topik atau skripnya.
 
 Setiap ayat VO ada gambarnya sendiri, dan gambar muncul tepat pada perkataan yang menyebutnya. Mata dapat benda baru setiap 0.6 hingga 1.1 saat, sedangkan kanvasnya kosong dan tenang. Itulah yang menahan penonton.
@@ -33,12 +33,38 @@ Sasaran: **55 hingga 70 perkataan, 30 hingga 40 saat, 105 hingga 125 perkataan s
 
 Tulis terus dalam Bahasa Melayu, bukan terjemahan ayat Inggeris.
 
-| Bahagian | Masa | Isi |
+### Pilih bentuk dahulu
+User 23 Dis 2026: "kenapa semua video, flow sama? xde unik setiap video?" Setiap video mesti ada bentuk sendiri yang **datang daripada topiknya**. Senarai "Nombor satu, dua, tiga" ialah satu daripada lapan bentuk, bukan acuan lalai.
+
+| Bentuk | Bila sesuai | Cara di skrin |
 |---|---|---|
-| Hook | 0 – 3 s | Sakit atau janji yang penonton kenal, dalam satu nafas |
-| Janji nombor | 1 – 1.5 s | "Ini lima sebabnya." Penonton tahu berapa lama perlu tunggu |
-| Isi × 3 atau 5 | 4.5 – 6 s setiap satu | "Nombor X, [label 2–3 perkataan]." + satu ayat akibat atau bukti |
-| Penutup | 5 – 8 s | Pusingkan masalah jadi satu tindakan atau ayat yang boleh diingat, kemudian "Follow <CHANNEL>" pendek |
+| **Beban bertambah** | banyak perkara kecil jadi besar bila dicampur | satu benda kekal di tengah; setiap isi menambah sesuatu padanya |
+| **Satu hari, dua kali** | tabiat dan cara kerja | jam atau kalendar kekal; hari yang sama diulang dengan satu perubahan |
+| **Simpang** | keputusan ya/tidak | jalan bercabang kekal; setiap jawapan membuka cabang lain |
+| **Bina sampai siap** | persediaan sebelum bertindak | sesuatu dipasang sekeping demi sekeping, dan hanya berfungsi di hujung |
+| **Kitaran** | masalah yang berulang | satu benda diikut sampai kembali ke mula, kemudian putaran itu diputuskan |
+| **Satu soalan dikupas** | satu salah faham besar | satu soalan kekal; jawapan biasa dipangkah satu demi satu |
+| **Dua orang** | membandingkan dua pilihan | skrin dua lajur, mula sama dan berakhir berbeza |
+| **Senarai bernombor** | isi yang memang berasingan dan setara | "NO. X" kekal di atas. Beri kelainan: kira menurun ke kemuncak sebenar, setiap isi berakhir dengan soalan, atau semua isi bergabung jadi satu rajah di hujung |
+
+Peraturan:
+- Dua video berturut-turut tidak boleh guna bentuk yang sama. Dalam satu kelompok, setiap video bentuk lain.
+- **Campur video bernombor dan tanpa nombor** (user 23 Dis 2026: "kena campur2 ada video ada nombor ada video takde nombor... kena kreatif setiap video"). Dalam setiap lima video, kira-kira dua ada nombor dan tiga tiada. Nombor boleh digabung dengan mana-mana bentuk dan cara kiraannya berbeza setiap kali: kira naik, kira menurun, baki yang tinggal, nombor dicop pada benda.
+- Baca bentuk video sebelum ini (baris `**Bentuk:**` dalam `skrip.md`) sebelum memilih. Tulis baris itu dalam skrip baharu.
+- Uji: buang topiknya, tinggal ayat rangka. Kalau rangkanya sama dengan video lain, pilih bentuk lain.
+- Hook pun berbeza: jangan semua bermula dengan soalan "[X]? Ini lima …".
+- Ajakan follow disambung kepada topik ("Follow <CHANNEL> sebelum …"), bukan ayat sama setiap kali.
+- Benda yang kekal di skrin: tulis item itu sama tepat dalam setiap beat (lihat `spec.md`), supaya ia tidak masuk semula.
+
+### Kelainan rupa
+User 23 Dis 2026: "prop berbeza dan warna background berbeza, supaya listing 1000 video pun x nampak bosan". Dalam grid profil, video bersebelahan mesti nampak lain sekali pandang.
+- **Tulis tiga baris dalam `skrip.md`**: `**Bentuk:**`, `**Prop utama:**`, `**Latar:** <warna> + <permukaan>`. Semak lima video sebelum ini dahulu.
+- **Warna** tidak berulang dalam enam video berturut-turut; **permukaan** tidak sama dengan video sebelumnya.
+- **Prop utama** ialah satu benda yang membawa cerita dari mula sampai habis. Satu prop, satu video; jangan pakai semula prop utama video lain. Telefon, dompet dan duit boleh jadi benda sampingan sahaja.
+- **Thumbnail** menunjukkan prop utama besar, bukan orang berdiri di sebelah tajuk setiap kali.
+- Rekod gabungan yang sudah dipakai dalam `idea/terpakai/stickman-cream-paper.md` (dalam PC sahaja).
+
+Semua bentuk: hook 0–3 s, sesuatu berubah setiap 4–6 s, dan penutup 5–8 s yang memusingkan masalah jadi satu tindakan.
 
 Bentuk hook yang ditemui (pilih ikut topik):
 - **Soalan sakit**: "Baru [X], tapi dah [Y]?"
@@ -63,7 +89,7 @@ Bahasa: Bahasa Melayu Malaysia santai tetapi betul, "korang" untuk penonton. Jan
 
 ## Visual
 
-- **Kanvas**: krim `#F1EBDA` (lalai), tan `#E4C28A` untuk topik lebih berat. Satu latar sepanjang video, tiada potongan, tiada gerakan kamera.
+- **Kanvas**: 12 warna kertas x 10 permukaan (lihat "Kelainan rupa"). Dakwat hitam, jadi latar mesti cerah. Satu latar sepanjang video, tiada potongan, tiada gerakan kamera.
 - **Dua keluarga gambar**: *orang lidi* hitam untuk emosi dan situasi; *ikon berwarna* untuk benda. Campur kedua-duanya, sebab orang lidi sahaja nampak kosong dan ikon sahaja nampak macam slaid.
 - **Tajuk**: Montserrat ExtraBold huruf besar, hitam, **satu** kata kunci merah tua. Hijau hanya untuk hal positif. Kalau semua merah, tiada yang menonjol.
 - **Caption**: satu perkataan pada satu masa, merah tua, y ≈ 0.79. Duduk di atas butang Reels/TikTok.
@@ -100,7 +126,7 @@ Gaya ini tiada muzik. Kesan bunyi hanya bila perlu (user 22 Dis 2026); `"efek": 
 
 ## Kenapa ia berkesan
 1. **Hook = identiti + sakit atau janji.** Penonton tahu dalam 2 saat sama ada video ini untuk dia.
-2. **Nombor buat janji yang boleh dikira.** "Lima" + "NO. 3" memberitahu baki yang tinggal.
+2. **Penonton nampak ke mana video ini pergi.** Nombor, jambatan separuh siap atau jam yang bergerak memberitahu baki yang tinggal.
 3. **Kata = gambar.** Boleh difahami tanpa bunyi.
 4. **Kanvas kosong** menarik mata dalam suapan yang sesak.
 5. **Orang lidi = sesiapa sahaja**, jadi penonton letak diri sendiri.

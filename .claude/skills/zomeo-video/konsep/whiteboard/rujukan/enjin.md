@@ -49,7 +49,7 @@ Keadaan peta di akhir babak mesti sama dengan awal babak seterusnya (paras, warn
 ## Zon
 | y | Isi |
 |---|---|
-| 75–112 | tanda channel (enjin; tukar dengan `jenama:`) |
+| 70–100 | watermark channel, atas kanan (enjin; tukar dengan `jenama:`) |
 | 120–215 | tajuk (172) + sub (210) |
 | 235–315 | peta kecil |
 | 330–605 | gambar babak (tanpa peta kecil: dari 235) |

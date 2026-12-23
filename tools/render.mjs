@@ -1,4 +1,4 @@
-// Render satu video Zomeo dari page preview (scene/index.html) ke MP4 9:16, frame demi frame, + VO.
+// Render satu video dari page preview (scene/index.html) ke MP4 9:16, frame demi frame, + VO.
 //
 //   node tools/render.mjs videos/haiwan/01-oyen-shopee                          → export/video.mp4 (30 fps)
 //   node tools/render.mjs videos/haiwan/01-oyen-shopee --fps 60 --jobs 6        → 6 proses pelayar serentak, kemudian dicantum
@@ -54,7 +54,7 @@ async function openPage() {
   const info = await page.evaluate(() => ({ TOTAL: ZOMEO.TOTAL, START: ZOMEO.START, ORDER: ZOMEO.ORDER }));
   const box = await page.$eval('#frame', e => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; });
   // Sketsa Lidi dilukis pada satu kanvas 2D: ambil frame terus daripada kanvas (jauh lebih pantas daripada tangkapan skrin)
-  const kanvas = SCALE === 2 && await page.evaluate(() => { const c = document.querySelectorAll('#frame > canvas'); return !!document.querySelector('script[src*="konsep/sketsa-lidi/enjin/"]') && c.length === 1 && c[0].width === 1080 && c[0].height === 1920; });
+  const kanvas = SCALE === 2 && await page.evaluate(() => { const c = document.querySelectorAll('#frame > canvas'); return !!document.querySelector('script[src*="konsep/sketsa-lidi/enjin/"], script[src*="konsep/ilustrasi-warna/enjin/"]') && c.length === 1 && c[0].width === 1080 && c[0].height === 1920; });
   return { page, info, box, kanvas, close: async () => { await browser.close(); server.close(); } };
 }
 

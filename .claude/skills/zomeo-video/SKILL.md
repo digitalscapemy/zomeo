@@ -1,9 +1,9 @@
 ---
 name: zomeo-video
-description: Buat video Zomeo baru (siri video pendek 9:16 tentang haiwan, sejarah, fakta, pembinaan, duit dan kerja, VO Bahasa Melayu) dari idea sampai siap, dengan pilihan konsep / gaya visual (Toon 3D, Stickman Cream Paper orang lidi atas kertas krim, Whiteboard papan hitam bergaris kapur, Sketsa Lidi sketsa lawak orang lidi berdialog, Sains Senget animasi 3D sains serius yang hujungnya mengarut). Guna bila user minta video/tajuk/topik Zomeo baru, skrip, storyboard, VO, scene, render, thumbnail atau social.md untuk Zomeo, atau nak tambah / tukar konsep video. Juga bila user sebut whiteboard, papan hitam, papan kapur atau video penerangan yang dilukis, atau minta sketsa / dialog lawak pendek orang lidi, atau sebut Abang Lidi, Ekonomik, Berdooit atau Sains Senget, atau minta idea lawak luar kotak yang bermula dengan sains betul.
+description: Buat video pendek 9:16 (haiwan, sejarah, fakta, pembinaan, duit dan kerja, VO Bahasa Melayu) untuk channel atau brand user sendiri, dari idea sampai siap, dengan pilihan konsep / gaya visual (Toon 3D, Stickman Cream Paper orang lidi atas kertas krim, Whiteboard papan hitam bergaris kapur, Sketsa Lidi sketsa lawak orang lidi berdialog, Sains Senget animasi 3D sains serius yang hujungnya mengarut). Guna bila user minta video pendek, tajuk atau topik baharu, skrip, storyboard, VO, scene, render, thumbnail atau social.md untuk video itu, atau nak tambah / tukar konsep video. Juga bila user sebut whiteboard, papan hitam, papan kapur atau video penerangan yang dilukis, atau minta sketsa / dialog lawak pendek orang lidi, atau sebut Toon 3D, Cream Paper, Ilustrasi Warna, Sketsa Lidi atau Sains Senget, atau minta idea lawak luar kotak yang bermula dengan sains betul.
 ---
 
-# Zomeo: pipeline video (wajib ikut untuk setiap video)
+# Pipeline video pendek (wajib ikut untuk setiap video)
 
 Skill ini mengajar **cara membuat**. Ia tidak mengandungi topik, tajuk atau skrip siap. Semua laluan bermula dari akar repo.
 
@@ -14,7 +14,8 @@ Skill ini mengajar **cara membuat**. Ia tidak mengandungi topik, tajuk atau skri
 
 **Windows dan Mac:** semua arahan `bash` di bawah berjalan dalam Git Bash (Windows) atau Terminal (Mac). Di Mac guna `python3` jika `python` tiada. Komputer baharu: ikut `README.md`, kemudian `npm run semak`. Jangan tulis laluan tetap (`C:\...`, `/Users/...`) dalam kod atau arahan; guna laluan dari akar repo.
 
-## 0. Pilih konsep (langkah pertama, wajib)
+## 0. Pilih konsep dan jenama (langkah pertama, wajib)
+### Konsep
 Konsep = gaya visual video. Satu folder setiap konsep dalam `konsep/`; senarai dan nama dalam `konsep/README.md`.
 1. Baca `konsep/README.md`.
 2. **Tanya user nak konsep mana** sebelum tulis skrip, guna AskUserQuestion: satu pilihan setiap konsep berstatus "sedia" (nama + satu ayat rupa), dan pilihan akhir "Konsep baharu". Lebih 4 pilihan: tunjuk senarai penuh dalam mesej dan minta user sebut nama.
@@ -22,11 +23,22 @@ Konsep = gaya visual video. Satu folder setiap konsep dalam `konsep/`; senarai d
 4. Baca `konsep/<slug>/KONSEP.md` dan tulis `**Konsep:** <Nama>` dalam vo.md.
 5. Jika user pilih "Konsep baharu", ikut "Tambah konsep" dalam `konsep/README.md`.
 
+### Jenama
+Skill ini tidak mengandungi jenama. `<CHANNEL>` = nama channel atau brand **user** untuk konsep yang dipilih. Ia dipakai dalam ajakan follow (VO dan skrin), tanda atas kanan, thumbnail, social.md dan hashtag.
+1. Baca `jenama.json` di akar repo (fail PC user, gitignore). Kunci = slug konsep, nilai = nama channel. Satu konsep untuk beberapa channel: nilai ikut kategori.
+   ```json
+   { "<slug-konsep>": "<Nama Channel>", "toon-3d": { "<kategori>": "<Nama Channel>" } }
+   ```
+2. Tiada fail, atau tiada nama untuk konsep (dan kategori) itu: **tanya "Video konsep <Nama Konsep> ini untuk channel atau brand apa?"** sebelum menulis skrip. Boleh ditanya bersama soalan konsep. Pilihan: nama yang sudah ada dalam `jenama.json`, dan "Tanpa jenama"; user boleh menaip nama lain. Jangan teka dan jangan ambil nama daripada contoh, nama repo atau akaun user.
+3. Tulis jawapan dalam `jenama.json` (kekalkan kunci lain) supaya tidak ditanya lagi untuk konsep itu. "Tanpa jenama" = `""`: tiada tanda, dan ajakan menjadi "Follow untuk lebih banyak …".
+4. Enjin konsep membaca fail itu sendiri. Toon 3D: isi `JENAMA` dalam `scene/src/d-babak.js`.
+5. User mahu nama lain untuk satu video sahaja: tetapkan dalam video itu (`jenama`, `tanda` atau `tera`, lihat `KONSEP.md`), bukan dalam `jenama.json`.
+
 Peraturan dalam fail ini terpakai untuk semua konsep. `KONSEP.md` menentukan rupa; jika ia sengaja menetapkan sesuatu yang berbeza tentang rupa, `KONSEP.md` yang menang. Jika `KONSEP.md` ada bahagian "Konsep ini ada aliran sendiri", ikut aliran itu sebagai ganti bahagian 2–8. Peraturan fakta, bahasa dan kelulusan tidak boleh diubah oleh konsep.
 
 ## 1. Peraturan kandungan (tak boleh langgar)
-- **Jenama.** `<CHANNEL>` = nama channel yang memiliki video itu: VO penutup, teks skrin, tanda atas kanan, thumbnail, social.md, hashtag. Pemilik repo: ikut "Jenama ikut kategori" dalam `CLAUDE.local.md`. **Pengguna lain: tanya nama channel mereka sekali** dan guna nama itu di semua tempat, termasuk menggantikan nama channel yang tertulis dalam `KONSEP.md` dan enjin.
-- **Kategori.** `videos/haiwan/`, `videos/sejarah/`, `videos/fakta/`, `videos/saintifizik/`, atau folder channel konsep. `<folder>` dalam semua arahan = `<kategori>/NN-<slug>`.
+- **Jenama.** `<CHANNEL>` ikut bahagian 0, sama di semua tempat dalam satu video. Tanda nama channel di atas kanan dari frame pertama hingga akhir. Jangan sebut jenama lain.
+- **Kategori.** Toon 3D: `videos/<kategori>/` (cth `haiwan`, `sejarah`, `fakta`, `pembinaan`). Konsep lain: `videos/<slug-channel>/`. `<folder>` dalam semua arahan = `<kategori atau slug-channel>/NN-<slug>`.
 - **Kategori haiwan: haiwan sahaja, fakta sahaja.** VO terus sebut fakta; jangan sebut kajian, artikel, pengkaji, universiti, tahun atau sejarah. Sumber tetap disemak dan ditulis dalam "Semakan fakta".
 - **Haiwan topik sahaja.** Tiada haiwan lain sebagai pemangsa, mangsa, penonton atau kawan, dalam gambar, VO dan bunyi latar. Konflik datang daripada haiwan topik sendiri atau benda. Video tema (satu fakta, beberapa haiwan): hanya haiwan dalam senarai tema.
 - **Tiada lawak**: nada tenang dan informatif. Kecuali konsep yang `KONSEP.md`-nya membenarkan lawak.
@@ -114,4 +126,4 @@ Tambah pelajaran bahasa baharu dalam `gaya-bahasa.md`. Lapor kepada user bila se
 - `templates/`: `vo.md`, `social.md` (dikongsi semua konsep).
 - `brief-ejen.md`: arahan untuk ejen yang buat satu video penuh.
 
-**Semasa menyunting skill ini:** hanya kaedah, peraturan, enjin dan templat kosong. Jangan masukkan tajuk video, skrip siap, senarai idea terpakai atau brief kelompok; pengguna lain akan menghasilkan video yang sama. Semak: `node tools/semak_skill.mjs`.
+**Semasa menyunting skill ini:** hanya kaedah, peraturan, enjin dan templat kosong. Jangan masukkan tajuk video, skrip siap, senarai idea terpakai, brief kelompok atau nama jenama; pengguna lain akan menghasilkan video yang sama. Semak: `node tools/semak_skill.mjs`.

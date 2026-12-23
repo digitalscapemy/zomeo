@@ -16,7 +16,11 @@ from PIL import Image, ImageDraw, ImageFont
 
 W, H = 1080, 1920
 FONTS = Path(__file__).resolve().parent.parent / "assets" / "fonts"
-LATAR = {"krim": (241, 235, 218), "tan": (228, 194, 138), "pasir": (236, 211, 170)}
+LATAR = {"krim": (241, 235, 218), "tan": (228, 194, 138), "pasir": (236, 211, 170),
+         "langit": (200, 224, 238), "pudina": (202, 230, 210), "mentega": (250, 228, 150),
+         "pic": (250, 208, 180), "ros": (244, 206, 208), "lavender": (218, 208, 236),
+         "kabus": (218, 222, 224), "epal": (214, 226, 160), "firus": (176, 220, 216)}
+PERMUKAAN = {"kosong", "bergaris", "graf", "titik", "gabus", "kadbod", "lipatan", "fabrik", "jalur", "bingkai"}
 HITAM, MERAH, HIJAU = (12, 12, 12), (143, 0, 12), (38, 98, 24)
 WARNA = {"hitam": HITAM, "merah": MERAH, "hijau": HIJAU, "putih": (255, 255, 255), "terang": (222, 12, 30)}
 MASUK = {"naik", "sapu", "jatuh", "pudar", "cop", "taip", "terus"}
@@ -34,12 +38,74 @@ def font(nama, saiz):
     return ImageFont.truetype(str(FONTS / nama), saiz)
 
 
-def kertas(warna):
+def permukaan(im, warna, jenis):
+    """Corak halus di atas kertas; lebih gelap sedikit daripada warna latar supaya tidak mengganggu gambar."""
+    if jenis == "kosong":
+        return im
+    if jenis not in PERMUKAAN:
+        raise SystemExit(f"permukaan tidak dikenali: {jenis}")
+    gelap = lambda k: tuple(int(c * k) for c in warna)
+    g, a = ImageDraw.Draw(im), gelap(0.90)
+    if jenis == "bergaris":
+        for y in range(150, H, 96):
+            g.line((0, y, W, y), fill=a, width=3)
+        g.line((96, 0, 96, H), fill=(222, 150, 150), width=3)
+    elif jenis == "graf":
+        for i in range(0, H, 60):
+            for xy in ((0, i, W, i), (i, 0, i, H)):
+                g.line(xy, fill=a if i % 300 else gelap(0.83), width=2)
+    elif jenis == "titik":
+        for y in range(36, H, 72):
+            for x in range(36, W, 72):
+                g.ellipse((x - 5, y - 5, x + 5, y + 5), fill=gelap(0.86))
+    elif jenis == "gabus":
+        r = np.random.default_rng(3)
+        for x, y, z, k in zip(r.integers(0, W, 2600), r.integers(0, H, 2600), r.integers(2, 9, 2600), r.uniform(0.82, 1.04, 2600)):
+            g.ellipse((x - z, y - z * .7, x + z, y + z * .7), fill=tuple(min(255, c) for c in gelap(k)))
+    elif jenis == "kadbod":
+        for x in range(0, W, 26):
+            g.line((x, 0, x, H), fill=gelap(0.94), width=9)
+    elif jenis == "lipatan":
+        for xy in ((W // 2, 0, W // 2, H), (0, H // 3, W, H // 3), (0, 2 * H // 3, W, 2 * H // 3)):
+            g.line(xy, fill=gelap(0.88), width=4)
+            g.line([v + 4 for v in xy], fill=tuple(min(255, int(c * 1.05)) for c in warna), width=4)
+    elif jenis == "fabrik":
+        for i in range(-H, W, 34):
+            g.line((i, 0, i + H, H), fill=gelap(0.95), width=4)
+            g.line((i + H, 0, i, H), fill=gelap(0.95), width=4)
+    elif jenis == "jalur":
+        for x in range(0, W, 240):
+            g.rectangle((x, 0, x + 119, H), fill=gelap(0.95))
+    elif jenis == "bingkai":
+        g.rounded_rectangle((34, 34, W - 34, H - 34), 46, outline=gelap(0.80), width=8)
+        g.rounded_rectangle((56, 56, W - 56, H - 56), 34, outline=gelap(0.88), width=3)
+    return im
+
+
+def kertas(warna, jenis="kosong"):
     rng = np.random.default_rng(7)
     kasar = Image.fromarray(rng.normal(128, 40, (60, 34)).clip(0, 255).astype("uint8")).resize((W, H), Image.BICUBIC)
     sederhana = Image.fromarray(rng.normal(128, 40, (480, 270)).clip(0, 255).astype("uint8")).resize((W, H), Image.BICUBIC)
     n = (np.asarray(kasar, float) - 128) * 0.030 + (np.asarray(sederhana, float) - 128) * 0.035
-    return Image.fromarray((np.array(warna, float)[None, None] + n[..., None]).clip(0, 255).astype("uint8"), "RGB")
+    im = permukaan(Image.new("RGB", (W, H), tuple(warna)), warna, jenis)
+    return Image.fromarray((np.asarray(im, float) + n[..., None]).clip(0, 255).astype("uint8"), "RGB")
+
+
+def channel(slug):
+    """Nama channel daripada jenama.json di akar repo (fail PC pengguna). '' = memang tiada jenama."""
+    try: v = json.loads((Path(__file__).resolve().parents[6] / "jenama.json").read_text(encoding="utf8")).get(slug)
+    except (OSError, ValueError): v = None
+    if not isinstance(v, str): print(f'AMARAN: tiada nama channel untuk "{slug}"; isi jenama.json (SKILL.md bahagian 0)')
+    return v if isinstance(v, str) else ""
+
+
+def tera(teks):
+    """Tera air jenama di atas kanan, di atas semua gambar, dari frame pertama hingga akhir."""
+    im = Image.new("RGBA", (W, H)); g, f = ImageDraw.Draw(im), font("Montserrat-ExtraBold.ttf", 40)
+    x = W - 84
+    for c in reversed(teks):
+        g.text((x, 118), c, font=f, fill=HITAM + (150,), anchor="rs"); x -= f.getlength(c) + 3
+    return im
 
 
 def pecah_warna(teks):
@@ -249,7 +315,10 @@ class Video:
                 if t >= b["tamat"]:
                     s.masalah.append(f"beat {i}: item {d.get('src') or d.get('teks')} masuk selepas beat tamat")
                 b["item"].append((t, it))
-        s.latar = kertas(LATAR.get(s.d.get("latar", "krim")) or tuple(s.d["latar"]))
+        lt = s.d.get("latar", "krim")
+        s.latar = kertas(LATAR[lt] if isinstance(lt, str) else tuple(lt), s.d.get("permukaan", "kosong"))
+        if "tera" not in s.d: s.d["tera"] = channel("stickman-cream-paper").upper()
+        s.tera = tera(s.d["tera"]) if s.d["tera"] else None
         s.cap = s.d.get("caption", "kata")
         s.fcap = font("Poppins-Bold.ttf", s.d.get("caption_saiz", 74))
         for i, b in enumerate(s.beat):
@@ -285,6 +354,8 @@ class Video:
             x, y = (W - L) / 2, s.d.get("caption_y", 0.79) * H
             for c in w:
                 g.text((x, y), c, font=f, fill=MERAH, anchor="ls"); x += f.getlength(c) + jarak
+        if s.tera:
+            k.paste(s.tera, (0, 0), s.tera)
         return k
 
     def bunyi(s, out):

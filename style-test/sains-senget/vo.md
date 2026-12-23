@@ -1,4 +1,4 @@
-# Berdooit contoh: Kenapa ais terapung?
+# Contoh: Kenapa ais terapung?
 
 **Konsep:** Sains Senget · **Status:** contoh rupa, belum ada suara · **Sasaran:** semua umur
 **Mekanisme:** Besarkan skala · **Benang:** ais lebih ringan daripada air → rumah beku pun terapung

@@ -1,7 +1,7 @@
 # Konsep: Sketsa Lidi
 
 **Slug:** `sketsa-lidi` · **Status:** draf (rupa ikut teguran user 22 Dis 2026, menunggu kelulusan akhir) · **Contoh teknikal:** `style-test/sketsa-lidi/` (kod dan rupa sahaja; jangan guna lawaknya)
-**Channel:** Abang Lidi (user 22 Dis 2026), bukan Zomeo. Teks penutup, thumbnail dan social.md konsep ini guna nama Abang Lidi.
+**Channel:** `<CHANNEL>` daripada user (`SKILL.md` bahagian 0). Tanda atas kanan, teks penutup, thumbnail dan social.md guna nama itu; enjin membacanya daripada `jenama.json`.
 **Rupa:** orang lidi berkepala bulat putih, lengan batang hitam dengan tangan siluet ringkas, rambut dan pakaian bersih; bercakap antara satu sama lain di satu atau dua tempat yang dilukis penuh. Satu kejutan, satu jeritan, penonton ketawa, tamat.
 **Sesuai untuk:** situasi harian yang semua orang kenal: kawan, pejabat, kedai, keluarga, duit, telefon, jalan raya. **Kurang sesuai untuk:** topik yang perlu penerangan, nombor atau proses (guna Whiteboard atau Toon 3D).
 
@@ -13,7 +13,7 @@ Beza yang disengajakan, hanya untuk konsep ini:
 - Bercakap = watak, bukan pencerita. Ajakan follow ialah **teks** semasa penonton ketawa, bukan suara, supaya punchline tidak rosak.
 - Potongan terus antara muka dua orang yang sedang berbual dibenarkan. Tukar tempat atau masa mesti guna `tempat` + `kad` (sorong + "ESOK PAGI").
 
-Yang kekal dari `SKILL.md`: Bahasa Melayu Malaysia, kelulusan user sebelum suara dijana, tiada jenama, tiada kotak di belakang teks, social.md dan rekod. Jika sketsa menyebut fakta, ia mesti bersumber.
+Yang kekal dari `SKILL.md`: Bahasa Melayu Malaysia, kelulusan user sebelum suara dijana, tiada jenama orang lain, nama channel sendiri di atas kanan sepanjang video, tiada kotak di belakang teks, social.md dan rekod. Jika sketsa menyebut fakta, ia mesti bersumber.
 
 Laluan `rujukan/`, `enjin/`, `templat/` bermula dari folder konsep ini.
 
@@ -34,7 +34,7 @@ User beri tajuk → langkah 1–2, kemudian **tunjuk dan tunggu lulus**. "Buat t
 5. **Suara** selepas lulus.
 6. **Semak → preview → render → social.md → rekod**, tambah baris dalam `idea/terpakai/sketsa-lidi.md`.
 
-Folder: `videos/abang-lidi/NN-<slug>/{vo.md, social.md, assets/vo/, scene/{index.html, sketsa.js, latar/, scribe/}, export/}`. Salin `templat/index.html` ke `scene/`. Tulis `**Konsep:** Sketsa Lidi` dalam vo.md.
+Folder: `videos/<slug-channel>/NN-<slug>/{vo.md, social.md, assets/vo/, scene/{index.html, sketsa.js, latar/, scribe/}, export/}`. Salin `templat/index.html` ke `scene/`. Tulis `**Konsep:** Sketsa Lidi` dalam vo.md.
 
 ## Skrip dan masa
 **14–24 saat termasuk reaksi. 30–55 perkataan. 5–10 baris.** Had keras 32 saat.
@@ -46,7 +46,7 @@ Folder: `videos/abang-lidi/NN-<slug>/{vo.md, social.md, assets/vo/, scene/{index
 | Tahan | 0.5–0.9 s | `jeda` sebelum punchline; watak saling pandang |
 | Punchline | 1.5–3 s | Baris paling pendek yang mungkin; **perkataan kejutan paling akhir** |
 | Pecah | ±1.1 s | Mangsa `terkejut`; yang seorang lagi `sinis` atau `tenang` |
-| Penonton | 2.4 s | Ketawa + teks "Follow Abang Lidi" (enjin buat sendiri) |
+| Penonton | 2.4 s | Ketawa + teks "Follow <CHANNEL>" (enjin buat sendiri) |
 
 - **Had: 2 tempat berbeza dan 3 watak dalam satu video** (user 22 Dis 2026). Satu tempat sudah cukup jika lawaknya jadi; tempat kedua mesti membawa kejutan.
 - vo.md: `| # | Siapa | Baris | Muka + tangan | Kamera |`, dan satu baris **"Kejutan:"** yang menerangkan lawaknya. Jika penerangan perlu lebih satu ayat, idea terlalu rumit.
@@ -94,7 +94,8 @@ Folder: `videos/abang-lidi/NN-<slug>/{vo.md, social.md, assets/vo/, scene/{index
 - **Isyarat ikut sasaran:** orang yang marahkan pihak di luar bingkai menggenggam tangan, bukan menunjuk ke arah rakannya.
 - **Muka berubah pada perkataan**, bukan di antara baris: `lain: { man: { rupa: 'beku', pada: 'kipas' } }`.
 - **Tangan:** satu isyarat setiap baris, kemudian tahan. Jangan tukar setiap perkataan.
-- **Kamera:** `lebar` untuk situasi; `dada:` atau `rapat:` untuk siapa yang patut ditengok. Kejutan boleh datang daripada kamera sendiri: mula rapat, buka kepada `lebar` untuk mendedahkan sesuatu.
+- **Kamera (user 23 Dis 2026):** ubah **kedudukan watak dan zoom sahaja**; tiada kamera senget, tiada pandangan dari atas atau bawah. Jangan ulang dua orang berdiri jauh di kiri dan kanan. `kumpul` untuk situasi, `dua:` untuk yang bercakap, `dada:` sebagai selingan, `rapat:` untuk punchline, `kumpul` semula untuk reaksi. Kejutan boleh datang daripada zoom keluar.
+- **Thumbnail:** muka besar dengan reaksi, orang rapat, barang utama kelihatan, tajuk besar. Semak semuanya dalam satu helaian: tiada tangan, benda atau tajuk menutup muka.
 - **Kepala** 130–160 px pada syot lebar (`s` ±0.85–1). Kaki di atas lantai latar, y ±740–800. Ruang x 90–450.
 - Warna baju dua watak jauh berbeza; `warna` caption setiap watak menunjukkan siapa bercakap.
 

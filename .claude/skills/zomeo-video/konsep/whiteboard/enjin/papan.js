@@ -248,11 +248,13 @@ window.PAPAN = async (cfg) => {
     G.drawImage(dakwat, 0, 0, W, H);
     for (const [im, x, y, z, rot, a, k] of kepalaGilir) { G.save(); G.globalAlpha = jepit(a); G.translate(x, y); G.rotate(rot * Math.PI / 180); G.scale(k, k); const h = z * im.height / im.width; G.drawImage(im, -z / 2, -h / 2, z, h); G.restore(); }
   }
-  // ---------- jenama channel: sentiasa kelihatan di atas tajuk, dalam video dan thumbnail (user 22 Dis 2026) ----------
-  const JENAMA = cfg.jenama ?? 'EKONOMIK';
+  // ---------- jenama channel: watermark atas kanan, sentiasa kelihatan dalam video dan thumbnail (user 23 Dis 2026) ----------
+  // nama channel: cfg menang; jika tiada, baca jenama.json di akar repo (fail PC pengguna). '' = memang tiada jenama
+  const channelKonsep = slug => { let v; try { const x = new XMLHttpRequest(); x.open('GET', '/jenama.json', false); x.send(); if (x.status === 200) v = JSON.parse(x.responseText)[slug]; } catch { } if (typeof v !== 'string') console.warn(`tiada nama channel untuk "${slug}": isi jenama.json (SKILL.md bahagian 0)`); return typeof v === 'string' ? v : ''; };
+  const JENAMA = (cfg.jenama ?? channelKonsep('whiteboard')).toUpperCase();
   function jenama() {
-    if (!JENAMA) return; G.save(); G.font = '27px Tajuk'; G.textBaseline = 'alphabetic'; G.letterSpacing = '5px';
-    const w = G.measureText(JENAMA).width - 5; G.fillStyle = WARNA.kuning; G.globalAlpha = .95; G.fillText(JENAMA, 270 - w / 2, 98); G.fillRect(270 - 19, 107, 38, 2.6); G.restore();
+    if (!JENAMA) return; G.save(); G.font = '26px Tajuk'; G.textBaseline = 'alphabetic'; G.letterSpacing = '4px';
+    const w = G.measureText(JENAMA).width - 4; G.fillStyle = WARNA.kuning; G.globalAlpha = .95; G.fillText(JENAMA, W - 20 - w, 96); G.restore();
   }
   const seek = T => { T = jepit(T, 0, TOTAL); lukis(T); jenama(); caption(T); };
   // ---------- semakan automatik (amaran di konsol) ----------

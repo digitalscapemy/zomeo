@@ -76,7 +76,7 @@ PAPAN({
         p.lantai(520); const s = p.k('dulu', .3), a = p.k('belanja+0.7', .4), w = Math.sin(p.t * 9) * 16;
         p.orang(108, 520, { rupa: s > .5 ? 'gembira' : 'tenang', kanan: [p.camp(50, 95, a), p.camp(60, 142 + w, a)] }); p.cahaya(345, 420, 170, { warna: 'hijau', pada: 'dulu', kuat: .22 });
         for (let i = 0; i < 6; i++) { const k = p.jepit((p.t - p.m('masuk') - i * .15) / .5); if (k > 0 && k < 1) p.syiling(290 + i * 22, 240 + 130 * k * k, { r: 13 }); }
-        p.teks('Follow Ekonomik', 270, 606, { pada: 'belanja+0.7', saiz: 50, warna: 'kuning' }); p.laluan('M150,622 C220,612 330,614 392,620', { pada: 'belanja+1', lama: .35, warna: 'jingga', tebal: 4 });
+        p.teks('Follow kami', 270, 606, { pada: 'belanja+0.7', saiz: 50, warna: 'kuning' }); p.laluan('M150,622 C220,612 330,614 392,620', { pada: 'belanja+1', lama: .35, warna: 'jingga', tebal: 4 });
       } },
   ],
   thumb: { babak: 1 },

@@ -4,6 +4,7 @@ Contoh kod: `style-test/sketsa-lidi/scene/sketsa.js` (tiru cara menulis kod, buk
 
 ```js
 SKETSA({
+  tanda: '<Nama Channel>',                         // atas kanan dari frame pertama hingga akhir; lalai dari jenama.json, '' = tiada
   tajuk: '<TAJUK>',                                  // \n untuk dua baris
   tempat: { bilik: 'latar/bilik.png',               // pertama = tempat mula; lebihan lebar latar boleh disorot kamera
             kedai: { gambar: 'latar/kedai.png', depan: 'latar/kaunter.png', warna: '#8FA3D8' } }, // depan = di hadapan watak; warna = tona malam
@@ -36,7 +37,9 @@ SKETSA({
 **tangan:** rehat, buka, terang, tunjuk, marah, peluk, pinggang, telefon, telefon2 (telefon + tangan sebelah memeluk benda di riba), telefonkejut, tengok, dagu, angkat, pegang, hulur, kejut, pipi, riba; atau `[xB, yB, 'g', xD, yD, 'b']` (`r` longgar, `g` genggam, `b` buka, `t` tunjuk; bahu di ±39, -340; jangkauan 150; siku dikira sendiri).
 **pegang:** mikrofon, cawan, kertas, beg, bantal, telefon, atau nama dalam `gambar`; `null` = jatuh ke lantai dan kekal di situ; `false` = diserahkan atau disimpan (tidak jatuh), guna pada saat kamera memotong.
 **Dalam `lain` / `aksi`:** rupa, tangan, pegang, pandang (-1..1), arah, pose, nampak, `ke` (berjalan, + `lama`), `letak` (terus). `pada` = perkataan (`'kipas'`, `'kipas-0.1'`) atau saat dari mula baris.
-**kamera:** `lebar`, `dada:nama`, `rapat:nama`, `{ x, y, z, lama }`; `>0.45` = bergerak, tanpanya = potong.
+**kamera:** `kumpul` (zoom muat semua yang kelihatan), `dua:nama` (zoom pada nama, pendengar masih kelihatan di tepi), `dada:nama`, `rapat:nama`, `lebar`, `{ x, y, z, lama, kabur, susun }`. `susun: { nama: { x, y, s }, lain: false }` = kedudukan + saiz untuk syot itu sahaja; `>0.45` = bergerak, tanpanya = potong.
+**Thumbnail (automatik):** orang dan tempat ikut saat `thumb`, muka ikut reaksi akhir, zoom dekat, tajuk besar dua baris tanpa caption. Timpa bila tangan atau benda menutup muka: `poster: { hero, gaya: 'rapat' | 'depan' | 'zoom', susun, kamera, watak: { nama: { rupa, tangan } }, tajuk: [..] }`.
+
 **Lain:** `jeda` sebelum baris (lalai .2), `beku` selepas baris akhir (1.1), `reaksi: false` atau `{ lama, teks, teks2, watak }`, `thumb` (saat). `bunyi.pada`: saat, `reaksi`, `terkejut` atau `cN`, boleh ditambah `+0.3`.
 
 **Saiz benda di tangan:** `gambar: { periuk: { gambar: 'benda/periuk.png', tinggi: 104, pusat: [.1, .7] } }` (`pusat` = titik yang digenggam). Benda yang memang lebih besar daripada badan (payung terbuka): tambah `besar: true` supaya semakan siluet tidak mengiranya. Tangan kanan dilukis cermin: gambar bernombor atau bertulisan mesti dibalikkan dahulu. `benda` dengan `lebar: true` hanya kelihatan semasa kamera lebar (cth nombor pada paparan).
@@ -44,6 +47,13 @@ SKETSA({
 **Benda bergerak di udara:** `benda` dengan `goyang: 16`. **Prop kejutan di tempat yang sama:** buat tempat kedua dengan gambar latar yang sama + `potong: true`, supaya pertukaran memotong terus tanpa seret; letak prop dengan `tempat` kedua.
 
 **Benda dihulur:** kamera `dada` / `rapat` memotong benda di hujung tangan; guna `{ x, y, z }` yang beralih ±55 unit ke arah hulur. Titik genggam (`pusat`) di bahagian bawah benda supaya tangan tidak menutup tulisan.
+
+**Watak bukan manusia (haiwan, mesin, benda):** lukis gambar dengan muka kosong; enjin menambah mata, kening dan mulut yang bergerak.
+`imej: { gambar: 'benda/<nama>.png', tinggi: 330, muka: [.5, .3], saiz: 1 }` menggantikan rambut, baju dan pose. `muka` = pusat muka (0–1, dari kiri dan atas gambar), `false` = tiada muka. `saiz` = skala muka. `cermin: false` = jangan dibalikkan bila menghadap kiri (skrin, tulisan). `mulut: false` = mata sahaja (paruh sudah ada). `apung: true` = terbang atau berenang, tiada bayang. Muka gelap menenggelamkan garis hitam: guna warna sederhana atau cerah.
+
+**Hiasan kepala:** `hias: [{ gambar: 'benda/<topi>.png', x: 8, y: -36, w: 160 }]` pada watak biasa (ruang kepala; `x` = tengah, `y` = tapak hiasan). Topi tidak boleh menutup mata; topeng dan hidung dilukis di atas muka.
+
+**Masa benda:** `dari` / `hingga` boleh ditulis `'c4'`, `'c4+0.3'` atau `'reaksi'`.
 
 **Duduk di belakang meja:** meja = `benda` `depan`, lebar ±370, tapak ±8 unit di bawah `y` watak; seluar baru kelihatan bila watak berjalan keluar dari meja. Bangun: potong kamera pada saat itu (`kamera: 'lebar'`, `pose` dengan `pada: -.06`), kemudian `ke` dengan `y` yang sama.
 

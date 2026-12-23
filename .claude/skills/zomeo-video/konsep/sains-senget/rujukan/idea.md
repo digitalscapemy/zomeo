@@ -22,8 +22,8 @@ Ambil **sebab** (Y), bukan topik (X), dan cuba setiap mekanisme. Tulis sekurang-
 | **Rantai sebab** | A→B→C→D, setiap anak panah masuk akal, D jauh dari A |
 | **Kisah benar, punca kebudak-budakan** | Cerita benar yang sudah pelik, punca akhirnya remeh; jelas jenaka, tiada orang sebenar dimalukan |
 
-## 4. Cari rasa Berdooit
-Channel ini maksudnya "berduit". Tanya: **siapa yang untung, apa yang jimat, siapa yang kena bayar?** Hujung yang menyentuh dompet orang biasa (tol, gaji, parkir, bil, feri, sewa) hampir selalu lebih kuat. Tidak wajib; jangan paksa jika ia melemahkan lawak.
+## 4. Cari rasa "kena"
+Penonton patut mengeluh sambil ketawa kerana terasa kena. Tanya: **apa yang pedih tetapi semua orang pernah rasa, siapa yang untung, apa yang jimat, siapa yang kena bayar?** Hujung yang menyentuh dompet orang biasa (tol, gaji, parkir, bil, feri, sewa) hampir selalu lebih kuat. Tidak wajib; jangan paksa jika ia melemahkan lawak.
 
 ## 5. Tulis ke belakang
 Tetapkan perkataan terakhir dahulu. Kemudian ayat simpang ("Maksudnya, kalau korang ___"). Kemudian fakta yang menjadikannya munasabah. Akhir sekali soalan pembuka.

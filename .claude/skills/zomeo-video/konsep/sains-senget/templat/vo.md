@@ -1,4 +1,4 @@
-# Berdooit NN: <Tajuk>
+# <CHANNEL> NN: <Tajuk>
 
 **Konsep:** Sains Senget · **Status:** draf, menunggu kelulusan · **Sasaran:** <penonton>
 **Mekanisme:** <satu daripada 8> · **Benang:** <fakta mana yang melahirkan ayat akhir>

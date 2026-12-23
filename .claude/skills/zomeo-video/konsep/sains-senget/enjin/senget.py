@@ -3,6 +3,7 @@ import bpy, math, random
 import bmesh, os
 from mathutils import Vector, Euler, Matrix
 from masa import FPS
+from jenama import channel
 
 F = lambda t: t * FPS + 1                       # saat -> nombor frame
 D = math.radians
@@ -227,16 +228,14 @@ def gambar(fail, lebar, pos=(0, 0, 0), putar=(90, 0, 0), induk=None, nyala=0):
     o = bpy.data.objects.new('gambar', d); bpy.context.collection.objects.link(o); o.location = pos; o.rotation_euler = Euler(map(D, putar)); return _siap(o, 'gambar', m, False, induk)
 
 
-def logo(pos=(0, 0, 0), saiz=.2, putar=(90, 0, 0), warna='krim', induk=None):
-    """Berdooit: 'oo' = dua syiling emas. saiz = tinggi huruf. Tampal pada benda dalam scene, bukan terapung di skrin."""
-    k = kosong(pos, induk, 'logo', putar); m, e, g = bahan(warna, .4), bahan('#F7B500', .22, .55), bahan('#C98500', .3, .5); x = 0; bah = []
-    for t in ('Berd', 'it'):
-        o = teks(t, saiz, (0, 0, 0), m, saiz * .05, (0, 0, 0), induk=k); o.data.align_x = 'LEFT'; o.data.align_y = 'BOTTOM_BASELINE'; bpy.context.view_layer.update(); bah.append((o, o.dimensions.x))
-    r = saiz * .285; j = saiz * .05; lebar = bah[0][1] + bah[1][1] + 4 * r + 3 * j + saiz * .12; x = -lebar / 2; y0 = -saiz * .35
-    bah[0][0].location = (x, y0, 0); x += bah[0][1] + j + saiz * .07
-    for _ in range(2):
-        silinder(r, saiz * .11, (x + r, y0 + r * .97, saiz * .02), e, saiz * .012, induk=k); silinder(r * .72, saiz * .13, (x + r, y0 + r * .97, saiz * .02), g, saiz * .008, induk=k); kotak((r * .22, r * .8, saiz * .15), (x + r, y0 + r * .97, saiz * .02), e, saiz * .01, k); x += 2 * r + j
-    bah[1][0].location = (x + saiz * .02, y0, 0); return k
+def logo(pos=(0, 0, 0), saiz=.2, putar=(90, 0, 0), warna='krim', induk=None, nama=None):
+    """Logo channel, saiz = tinggi huruf. Tampal pada benda dalam scene, bukan terapung di skrin. Nama dari jenama.json; huruf terakhir kuning dan tersenget."""
+    k = kosong(pos, induk, 'logo', putar); bah = []; nama = channel() if nama is None else nama
+    if len(nama) < 2: return k
+    for t, w in ((nama[:-1], warna), (nama[-1], 'kuning')):
+        o = teks(t, saiz, (0, 0, 0), bahan(w, .4), saiz * .05, (0, 0, 0), induk=k); o.data.align_x = 'LEFT'; o.data.align_y = 'BOTTOM_BASELINE'; bpy.context.view_layer.update(); bah.append((o, o.dimensions.x))
+    x = -(bah[0][1] + bah[1][1] + saiz * .09) / 2; y0 = -saiz * .35; bah[0][0].location = (x, y0, 0)
+    bah[1][0].location = (x + bah[0][1] + saiz * .05, y0 + saiz * .035, saiz * .01); bah[1][0].rotation_euler = Euler((0, 0, D(-13))); return k
 
 
 def syiling(pos=(0, 0, 0), r=.05, induk=None):
@@ -425,7 +424,7 @@ class MatUji:
 
 class Pokai(MatUji):
     """Dompet kosong yang berlagak tenang. Tinggi 1.1 m, menghadap -y, akar = tapak kaki. Sendi sama seperti MatUji (tanpa dada, leher),
-    ditambah 'kelopak' (x 0 = separuh tutup, 55 = pejam, -30 = terbeliak). pandang((x, z), saat) menggerakkan anak mata (-1..1). Tangan = shoulder z .74, lengan .565."""
+    ditambah 'kelopak' (x 0 = separuh tutup, 78 = pejam, -30 = terbeliak). pandang((x, z), saat) menggerakkan anak mata (-1..1). Tangan = shoulder z .74, lengan .565."""
     POSE = dict(berdiri=dict(bahuKi=(0, -10, 0), bahuKa=(0, 10, 0), sikuKi=(-12, 0, 0), sikuKa=(-12, 0, 0)))
 
     def __init__(s, pos=(0, 0, 0), putar=0, pose='berdiri', induk=None, skala=1):
@@ -437,10 +436,10 @@ class Pokai(MatUji):
         kotak((.20, .006, .16), (-.16, .012, .55), bahan('biru', .35), .012, b, (0, -5, 0)); kotak((.13, .004, .26), (.17, .010, .58), bahan('putih', .7), 0, b, (0, 7, 0))        # kad + resit
         for i in range(4): kotak((.08 - .02 * (i % 2), .003, .007), (.185 + i * .004, .006, .68 - i * .022), h, 0, b, (0, 7, 0))
         larik([(.001, .10), (.085, .098), (.105, .085), (.112, 0), (.001, 0)], (0, .02, .530), bahan('putih', .7), induk=b)                                           # kopiah
-        J['kelopak'] = l = kosong((0, -.062, .335), b); s.mata = []
+        u = kosong((0, -.062, .335), b); u.scale = (1, .050, .089); J['kelopak'] = l = kosong((0, 0, 0), u); s.mata = []      # putar dalam ruang bulat supaya kelopak tidak menembusi mata
         for x in (-.085, .085):
             bola((.070, .040, .082), (x, -.062, .335), bahan('putih', .25), b); p = kosong((x, -.094, .325), b); bola((.027, .012, .033), (0, 0, 0), h, p); bola((.008, .005, .009), (.009, -.010, .013), bahan('putih', nyala=1), p); s.mata.append(p)
-            q = larik([(math.cos(D(a)), math.sin(D(a))) for a in range(12, 90, 6)] + [(.001, 1)], (x, 0, 0), k, 40, l); q.scale = (.077, .050, .089)
+            q = larik([(math.cos(D(a)), math.sin(D(a))) for a in range(12, 90, 6)] + [(.001, 1)], (x, 0, 0), k, 40, l); q.scale = (.077, 1, 1)
             tiub([(x - .058, -.082, .447 + (-.006 if x < 0 else .010)), (x, -.090, .455), (x + .058, -.082, .447 + (.010 if x < 0 else -.006))], .009, g, b)
         s.mulut = tiub([(-.045, -.066, .195), (0, -.068, .199), (.045, -.066, .195)], .007, g, b)
         for n, sx in (('Ki', 1), ('Ka', -1)):

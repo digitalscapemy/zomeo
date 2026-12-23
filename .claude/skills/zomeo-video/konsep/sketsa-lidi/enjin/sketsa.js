@@ -149,6 +149,9 @@ window.SKETSA = async (cfg) => {
   const TAMAT = T + BEKU, TOTAL = +(TAMAT + REAKSI).toFixed(3);
   if (TOTAL > 32) beri(`${TOTAL.toFixed(1)} s: sketsa melebihi 32 s, buang baris`);
 
+  // benda: dari / hingga boleh ditulis 'c4' atau 'c4+0.3' (mula baris itu), atau 'reaksi'
+  for (const b of cfg.benda || []) for (const p of ['dari', 'hingga']) if (typeof b[p] === 'string') { const m = /^(c\d+|reaksi)([+-]\d*\.?\d+)?$/.exec(b[p]), a = m && (m[1] === 'reaksi' ? TAMAT - BEKU : START[m[1]]); if (a === undefined || !m) beri(`benda "${b.gambar}": masa "${b[p]}" tidak difahami`); b[p] = (a ?? 0) + +(m?.[2] || 0); }
+
   // ---------- isyarat: keadaan setiap watak pada setiap masa ----------
   const ISY = {}, KAM = [], TPT = [{ t: -1, v: TPT0 }];
   for (const [nm, w] of Object.entries(cfg.watak)) ISY[nm] = {
@@ -174,18 +177,27 @@ window.SKETSA = async (cfg) => {
     x.J ||= binaJalan(Math.abs(dx) / sk, x.d); const m = jalanPada(x.J, t - x.t), y0 = p[1]; p = [p[0] + o * m.x * sk, camp(y0, x.v[1], m.x * sk / Math.abs(dx))]; jalan = t - x.t < x.d ? { ...m, arah: o } : null; } return { x: p[0], y: p[1], jalan }; };
 
   // ---------- kamera: 'lebar' | 'rapat:nama' | 'dada:nama' | {x,y,z}; akhiran '>0.6' = bergerak 0.6 s, tanpa akhiran = potong ----------
+  // 'kumpul' = zoom muat semua yang kelihatan; 'dua:nama' = zoom pada nama, pendengar terdekat masih kelihatan di tepi
+  const atas = (nm, t) => { const q = kedudukan(nm, t), im = cfg.watak[nm].imej; return q.y - (im ? im.tinggi * (im.saiz || 1) : 520 - (RENDAH[pada(ISY[nm].pose, t)[0].v] || 0)) * ISY[nm].s; };
+  const adaan = t => Object.keys(cfg.watak).filter(nm => pada(ISY[nm].nampak, t)[0].v);
+  const kumpul = (t, had = 1.32, aras = 215) => { const V = adaan(t); if (!V.length) return { x: 270, y: 480, z: 1 }; const X = V.map(nm => kedudukan(nm, t).x), L = V.map(nm => { const im = cfg.watak[nm].imej, G0 = im && GAMBAR[im.gambar]; return (G0 ? im.tinggi * (im.saiz || 1) * G0.width / G0.height / 2 : 84) * ISY[nm].s; });
+    const ki = Math.min(...X.map((x, i) => x - L[i])), ka = Math.max(...X.map((x, i) => x + L[i])), z = jepit(516 / (ka - ki), 1, had), a = Math.min(...V.map(nm => atas(nm, t))); return { x: (ki + ka) / 2, y: a + (480 - aras) / z, z }; };
   const fokus = (v, t) => {
-    if (typeof v === 'object') return v; const [m, nm] = v.split('>')[0].split(':');
-    if (m === 'lebar') return { x: cfg.pusat ?? 270, y: 480, z: 1 };
+    if (typeof v === 'object') return { x: 270, y: 480, z: 1, ...v }; const [m, nm] = v.split('>')[0].split(':');
+    if (m === 'kumpul') return kumpul(t);
+    if (m === 'lebar' || !m) return { x: cfg.pusat ?? 270, y: 480, z: 1 };
     if (!ISY[nm]) { beri(`kamera "${v}": watak tiada`); return { x: 270, y: 480, z: 1 }; }
-    const q = kedudukan(nm, t), s = ISY[nm].s, d = RENDAH[pada(ISY[nm].pose, t)[0].v] || 0;
+    if (m === 'dua') { const q = kedudukan(nm, t), s = ISY[nm].s, lain = adaan(t).filter(k => k !== nm).map(k => kedudukan(k, t).x - q.x).sort((a, b) => Math.abs(a) - Math.abs(b))[0] || 0, z = 1.34 / s; return { x: q.x + jepit(lain * .42, -W * .2 / z, W * .2 / z), y: atas(nm, t) + 265 / z, z }; }
+    const q = kedudukan(nm, t), s = ISY[nm].s, d = RENDAH[pada(ISY[nm].pose, t)[0].v] || 0, im = cfg.watak[nm].imej;
+    if (im) { const G0 = GAMBAR[im.gambar], [u, v] = im.muka || [.5, .3], wd = G0 ? im.tinggi * G0.width / G0.height : 0; return { x: q.x + (im.cermin === false ? 1 : pada(ISY[nm].arah, t)[0].v) * (u - .5) * wd * s, y: q.y + ((v - 1) * im.tinggi + 34) * s, z: Math.min(m === 'rapat' ? 2.3 : 1.7, (m === 'rapat' ? 1.75 : 1.3) / s / (im.saiz || 1)) }; }
     return m === 'rapat' ? { x: q.x + 8 * pada(ISY[nm].arah, t)[0].v, y: q.y - (401 - d) * s, z: 2.1 / s } : { x: q.x, y: q.y - (367 - d) * s, z: 1.55 / s };
   };
   const kamera = t => {
     let c = null;
     for (const k of KAM) { if (k.t > t) break; const f = fokus(k.v, Math.max(k.t, Math.min(t, TAMAT))), d = typeof k.v === 'object' ? k.v.lama : +(k.v.split('>')[1] || 0); c = c && d ? (e => ({ x: camp(c.x, f.x, e), y: camp(c.y, f.y, e), z: camp(c.z, f.z, e), t: k.t }))(dua((t - k.t) / d)) : { ...f, t: k.t }; }
+    const v = KAM.findLast(k => k.t <= t)?.v, o = typeof v === 'object' ? v : {};
     const z = c.z * (1 + .012 * jepit((t - c.t) / 4)), L = TEMPAT[pada(TPT, t)[0].v].lebar, hw = W / 2 / z, hh = H / 2 / z, ki = 270 - L / 2, ka = 270 + L / 2;
-    return { x: jepit(c.x, Math.min(ki + hw, 270), Math.max(ka - hw, 270)), y: jepit(c.y, hh, H - hh), z };
+    return { x: jepit(c.x, Math.min(ki + hw, 270), Math.max(ka - hw, 270)), y: jepit(c.y, hh, H - hh), z, susun: o.susun, kabur: o.kabur };
   };
 
   // ---------- lukisan asas ----------
@@ -228,7 +240,8 @@ window.SKETSA = async (cfg) => {
   const lukisBenda = k => { if (BENDA[k]) return BENDA[k](); const im = GAMBAR[k]; if (im?.besar && TANPA_JATUH) return; if (im) { const h = im.tg || 80, w = im.width / im.height * h, [u, v] = im.pusat || [.5, .5]; g.drawImage(im, -w * u, -h * v, w, h); } else beri(`benda "${k}" tiada`); };
 
   // ---------- mulut: ikut suku kata semasa bercakap ----------
-  const bibir = (nm, t) => {
+  let SENYAP = false;   // poster: mulut ikut rupa, bukan suara
+  const bibir = (nm, t) => { if (SENYAP) return null;
     const u = Math.floor(t * 15) / 15 + .001, x = KATA.find(q => q.siapa === nm && u >= q.s && u < q.e); if (!x) return null;
     const h = bersih(x.w).replace(/ng|ny/g, 'k'), b = [...h].map(c => 'aeiou'.includes(c) ? 1.5 : .7), jum = b.reduce((a, c) => a + c, 0); let k = (u - x.s) / (x.e - x.s) * jum, i = 0;
     while (i < h.length - 1 && k > b[i]) k -= b[i++]; return BIB[jenisHuruf(h[i] || 'a')];
@@ -271,7 +284,7 @@ window.SKETSA = async (cfg) => {
     const ck = bibir(nm, t), jerit = f.buka > .85 && !ck ? 1 : 0, kulit = w.kulit || '#FFFFFF', r = 70, reg = 1 + .1 * jerit * k, gx = ISY[nm] ? pada(ISY[nm].pandang, t)[0].v : 0;
     if (jerit) g.translate(Math.sin(t * 61) * 1.6, Math.cos(t * 53) * 1.3);
     const kep = () => { g.beginPath(); g.ellipse(0, (reg - 1) * r * .6, r, r * reg, 0, 0, 7); };
-    kep(); g.fillStyle = kulit; g.fill(); g.save(); g.clip(); g.fillStyle = 'rgba(20,24,40,.13)'; g.beginPath(); g.ellipse(0, 0, 90, 90, 0, 0, 7); g.ellipse(17, -7, r + 4, (r + 5) * reg, 0, 0, 7); g.fill('evenodd'); g.restore(); kep(); g.strokeStyle = HIT; g.lineWidth = 5; g.stroke();
+    if (!w.imej) { kep(); g.fillStyle = kulit; g.fill(); g.save(); g.clip(); g.fillStyle = 'rgba(20,24,40,.13)'; g.beginPath(); g.ellipse(0, 0, 90, 90, 0, 0, 7); g.ellipse(17, -7, r + 4, (r + 5) * reg, 0, 0, 7); g.fill('evenodd'); g.restore(); kep(); g.strokeStyle = HIT; g.lineWidth = 5; g.stroke(); }
     // mata + kening
     const kelip = f1.bul < 2 && !jerit && ((t + hash(nm) % 17 * .31) % 3.3) < .11, mx = [-6, 37], my = -8;
     mx.forEach((x, i) => {
@@ -291,11 +304,13 @@ window.SKETSA = async (cfg) => {
     // mulut
     const X = 19, Y = (w.misai ? 40 : 32) + (jerit ? 8 : 0);
     let [mw, mh] = ck || (f.buka ? [30, 30 * f.buka] : [0, 0]); if (jerit) { mw = 34 * k + 6; mh = 52 * k + 4; }
-    if (mh < 2) { const l = ck ? 12 : 17; g.beginPath(); g.moveTo(X - l, Y - f.sen * 4); g.quadraticCurveTo(X + 2, Y + f.sen * 11, X + l, Y - f.sen * 5); g.strokeStyle = HIT; g.lineWidth = 4.5; g.stroke(); }
+    if (w.imej?.mulut === false) { /* paruh atau mulut sudah ada dalam gambar */ }
+    else if (mh < 2) { const l = ck ? 12 : 17; g.beginPath(); g.moveTo(X - l, Y - f.sen * 4); g.quadraticCurveTo(X + 2, Y + f.sen * 11, X + l, Y - f.sen * 5); g.strokeStyle = HIT; g.lineWidth = 4.5; g.stroke(); }
     else { const a = X - mw / 2, b = X + mw / 2, q = f.sen * (jerit ? 0 : 5), y0 = Y - mh * .42, d = jerit ? `M${a},${y0 + 6} Q${X},${y0 - 10} ${b},${y0 + 6} L${b + 5},${y0 + mh} Q${X},${y0 + mh + 16} ${a - 5},${y0 + mh} Z` : mw < 21 ? `M${X - mw / 2},${Y} A${mw / 2},${mh / 2} 0 1 1 ${X + mw / 2},${Y} A${mw / 2},${mh / 2} 0 1 1 ${X - mw / 2},${Y} Z` : `M${a},${y0 - q * .7} Q${X},${y0 + q * .6} ${b},${y0 - q} C${b + 1},${y0 + mh * 1.1} ${a - 1},${y0 + mh * 1.25} ${a},${y0 - q * .7} Z`;
       const p = new Path2D(d); g.fillStyle = '#3A0F12'; g.fill(p); g.save(); g.clip(p); if (mw >= 21) { g.fillStyle = '#fff'; g.fillRect(a - 8, y0 - 12, mw + 16, 12 + (jerit ? 9 : mh < 11 ? 7 : 6)); } if (mh > 12) { bulat(X + 1, y0 + mh * (jerit ? 1.05 : .95), mw * .36, mh * .3, '#D9606A', 0); } g.restore(); g.strokeStyle = HIT; g.lineWidth = 4; g.lineJoin = 'round'; g.stroke(p); }
     if (jerit) { garis([[-34, 18], [-28, 24]], 3); }
-    (RAMBUT[w.rambut || 'botak'] || RAMBUT.botak)(w.warnaRambut || (w.rambut === 'tudung' ? '#C96A7B' : RAMBUT0));
+    if (!w.imej) (RAMBUT[w.rambut || 'botak'] || RAMBUT.botak)(w.warnaRambut || (w.rambut === 'tudung' ? '#C96A7B' : RAMBUT0));
+    for (const h of w.hias || []) { const im = GAMBAR[h.gambar]; if (im) { const hh = h.w * im.height / im.width; g.drawImage(im, h.x - h.w / 2, h.y - hh, h.w, hh); } }   // topi, mahkota, topeng: x tengah, y tapak, dalam ruang kepala
     if (f1.bul === 2) for (const s of [-1, 1]) { const u = (t * 1.6 + (s > 0 ? .4 : 0)) % 1; bulat(16 + s * (44 + u * 26), 4 + u * u * 60, 5, 7.5, '#69B8F0', 2.5); }
   }
   // ---------- badan ----------
@@ -348,8 +363,19 @@ window.SKETSA = async (cfg) => {
     g.save(); g.clip(s); g.strokeStyle = warnaCampur(c, .3); g.lineWidth = 9; for (const x of [150, 210, 270, 330]) { g.beginPath(); g.moveTo(x, 6); g.quadraticCurveTo(x - 10, -50, x + 6, -110); g.stroke(); } g.restore(); g.strokeStyle = HIT; g.lineWidth = 4.5; g.stroke(s);
     if (ada) for (const [x, y] of [[104, -66], [98, -34]]) { garis([[x - 4, y], [x + 8, y]], 17); garis([[x - 2, y - 5], [x + 4, y - 13]], 6.5); }   // tangan memegang tepi selimut
   }
+  // watak bergambar: haiwan, mesin atau benda. imej: { gambar, tinggi, muka: [u, v] pusat muka (false = tiada muka), saiz: skala muka, cermin: false = jangan dibalikkan, mulut: false = mata sahaja, apung: true = terbang }
+  function watakImej(nm, w, q, t) {
+    const o = w.imej, im = GAMBAR[o.gambar]; if (!im) return beri(`gambar watak "${o.gambar}" tiada`);
+    const { x, y } = kedudukan(nm, t), a = pada(q.arah, t)[0].v, fz = hash(nm) % 10, cakap = bibir(nm, t), [r1, r0, rt] = pada(q.rupa, t), rk = r1.t < 0 ? 1 : anjal(rt / .18), h = o.tinggi, wd = h * im.width / im.height, [u, v] = o.muka || [.5, .3];
+    const lompat = r1.v === 'terkejut' && r1.t > 0 ? -34 * Math.sin(jepit(rt / .28) * Math.PI) : 0, kem = 1 + (cakap ? .02 * Math.sin(t * 13 + fz) : .008 * Math.sin(t * 2.2 + fz)), ap = o.apung ? 9 * Math.sin(t * 2.3 + fz) : 0, jl = q.tempat.some(z => z.d && t >= z.t && t < z.t + z.d);
+    g.save(); g.translate(x, y); g.scale(q.s, q.s); if (!o.apung && o.bayang !== false) { g.fillStyle = 'rgba(15,15,30,.2)'; g.beginPath(); g.ellipse(0, 0, wd * .42, 11, 0, 0, 7); g.fill(); }
+    g.translate(0, lompat + ap - (jl ? Math.abs(Math.sin(t * 9)) * 14 : 0)); g.rotate((cakap ? .03 : .012) * Math.sin(t * (cakap ? 5.5 : 1.3) + fz)); g.scale(1 / Math.sqrt(kem), kem);
+    g.save(); if (o.cermin !== false) g.scale(a, 1); g.drawImage(im, -wd / 2, -h, wd, h); g.restore();
+    if (o.muka === false) return g.restore();
+    const ux = (o.cermin === false ? 1 : a) * (u - .5) * wd; g.translate(ux, (v - 1) * h); g.scale((o.saiz || 1) * a, o.saiz || 1); g.translate(-15.5, -4); kepala(w, nm, t, RUPA[r0.v] || RUPA.tenang, RUPA[r1.v] || RUPA.tenang, rk); g.restore();
+  }
   function watak(nm, t) {
-    const w = cfg.watak[nm], q = ISY[nm]; if (!pada(q.nampak, t)[0].v) return;
+    const w = cfg.watak[nm], q = ISY[nm]; if (!pada(q.nampak, t)[0].v) return; if (w.imej) return watakImej(nm, w, q, t);
     const br = q.pose.findLast(o => o.v === 'baring' && o.t <= t);
     if (br && !(TANPA_JATUH && pada(q.pose, t)[0].v !== 'baring') && pada(TPT, t)[0].v === pada(TPT, Math.max(br.t, 0))[0].v) { const b = kedudukan(nm, Math.max(br.t, 0)); g.save(); g.translate(b.x, b.y); g.scale(q.s * pada(q.arah, br.t)[0].v, q.s); baring(nm, w, q, t, pada(q.pose, t)[0].v === 'baring'); g.restore(); if (pada(q.pose, t)[0].v === 'baring') return; }
     const { x, y, jalan } = kedudukan(nm, t), arah = jalan ? jalan.arah : pada(q.arah, t)[0].v, pose = pada(q.pose, t)[0].v, duduk = pose !== 'berdiri', cakap = bibir(nm, t), fz = hash(nm) % 10;
@@ -422,7 +448,7 @@ window.SKETSA = async (cfg) => {
   }
   // ---------- semakan rig (semak-rig.mjs): jejak sendi setiap frame + siluet watak ----------
   let JEJAK = null, TANPA_JATUH = false;
-  const rangka = t => { JEJAK = []; const c = document.createElement('canvas'), g0 = g; c.width = c.height = 4; g = c.getContext('2d'); for (const nm of Object.keys(cfg.watak)) watak(nm, t); g = g0; const j = JEJAK; JEJAK = null; return { jejak: j, kamera: kamera(t), tempat: pada(TPT, t)[0].v, pose: Object.fromEntries(Object.entries(ISY).map(([k, q]) => [k, pada(q.nampak, t)[0].v ? pada(q.pose, t)[0].v : null])) }; };
+  const rangka = t => { JEJAK = []; const c = document.createElement('canvas'), g0 = g; c.width = c.height = 4; g = c.getContext('2d'); for (const nm of Object.keys(cfg.watak)) watak(nm, t); g = g0; const j = JEJAK; JEJAK = null; return { jejak: j, kamera: kamera(t), tempat: pada(TPT, t)[0].v, pose: Object.fromEntries(Object.entries(ISY).map(([k, q]) => [k, pada(q.nampak, t)[0].v && !cfg.watak[k].imej ? pada(q.pose, t)[0].v : null])) }; };
   const siluet = (nm, t) => { const c = document.createElement('canvas'), g0 = g, w = 640, h = 760, { x, y } = kedudukan(nm, t), s = ISY[nm].s; c.width = w; c.height = h; g = c.getContext('2d', { willReadFrequently: true }); g.translate(w / 2, h - 90); g.scale(1 / s, 1 / s); g.translate(-x, -y); TANPA_JATUH = true; watak(nm, t); TANPA_JATUH = false; g = g0;
     const a = c.getContext('2d').getImageData(0, 0, w, h).data, L = new Uint8Array(w * h), out = []; for (let i = 0; i < w * h; i++) if (a[i * 4 + 3] > 150 && !L[i]) { let n = 0, x0 = w, x1 = 0, y0 = h, y1 = 0; const st = [i]; L[i] = 1; while (st.length) { const k = st.pop(), u = k % w, v = (k / w) | 0; n++; x0 = Math.min(x0, u); x1 = Math.max(x1, u); y0 = Math.min(y0, v); y1 = Math.max(y1, v); for (const m of [u ? k - 1 : -1, u < w - 1 ? k + 1 : -1, k - w, k + w]) if (m >= 0 && m < w * h && !L[m] && a[m * 4 + 3] > 150) { L[m] = 1; st.push(m); } } if (n > 260) out.push({ n, kotak: [x0 - w / 2, y0 - h + 90, x1 - w / 2, y1 - h + 90] }); } return out; };
   // ---------- dunia ----------
@@ -430,16 +456,24 @@ window.SKETSA = async (cfg) => {
   function dunia(t) {
     const nmT = pada(TPT, t)[0].v, L = TEMPAT[nmT], k = kamera(t); g.save(); g.translate(W / 2, H / 2); g.scale(k.z, k.z); g.translate(-k.x, -k.y);
     const lx = 270 - L.lebar / 2, ly = (H - L.tinggi) / 2;
-    if (L.tajam) { g.drawImage(L.tajam, lx, ly, L.lebar, L.tinggi); const kb = jepit((k.z - 1.25) / .6); if (kb) { g.globalAlpha = kb; g.drawImage(L.kabur, lx, ly, L.lebar, L.tinggi); g.globalAlpha = 1; } } else { g.fillStyle = '#BFD3DA'; g.fillRect(-400, 0, 1340, H); }
-    for (const b of cfg.benda || []) if (!b.depan && (b.tempat || TPT0) === nmT) lukisB(b, t);
-    for (const nm of SUSUN) watak(nm, t);
+    if (L.tajam) { g.drawImage(L.tajam, lx, ly, L.lebar, L.tinggi); const kb = k.kabur ?? jepit((k.z - 1.25) / .6); if (kb) { g.globalAlpha = kb; g.drawImage(L.kabur, lx, ly, L.lebar, L.tinggi); g.globalAlpha = 1; } } else { g.fillStyle = '#BFD3DA'; g.fillRect(-400, 0, 1340, H); }
+    const P = k.susun || {}, orang = nm => { const p = P[nm]; if (p === false) return; if (!p) return watak(nm, t); const q = kedudukan(nm, t), r = (p.s || ISY[nm].s) / ISY[nm].s; g.save(); g.translate(p.x ?? q.x, p.y ?? q.y); g.scale(r, r); g.translate(-q.x, -q.y); watak(nm, t); g.restore(); };
+    for (const b of cfg.benda || []) if (!b.depan && (b.tempat || TPT0) === nmT && !(P.benda && !b.kekal)) lukisB(b, t);
+    // susun: orang jauh (s kecil) dahulu, orang dekat (s besar) terakhir
+    const giliran = k.susun ? [...SUSUN.map(nm => ({ nm, s: P[nm]?.s || ISY[nm].s })), ...(P.benda || []).map(b => ({ b, s: b.s || 1 }))].sort((a, b) => a.s - b.s) : SUSUN.map(nm => ({ nm }));
+    for (const o of giliran) { if (o.nm) { orang(o.nm); continue; } const im = GAMBAR[o.b.gambar]; if (!im) { beri(`susun: gambar "${o.b.gambar}" tiada`); continue; } const w = o.b.w, h = w * im.height / im.width; g.save(); g.translate(o.b.x, o.b.y - h / 2); g.rotate(o.b.pusing || 0); g.drawImage(im, -w / 2, -h / 2, w, h); g.restore(); }
     if (L.imDepan) g.drawImage(L.imDepan, lx, ly, L.lebar, L.tinggi);
-    for (const b of cfg.benda || []) if (b.depan && (b.tempat || TPT0) === nmT) lukisB(b, t);
+    for (const b of cfg.benda || []) if (b.depan && (b.tempat || TPT0) === nmT && !P.benda) lukisB(b, t);
     g.restore(); if (L.warna) { g.save(); g.globalCompositeOperation = 'multiply'; g.fillStyle = L.warna; g.fillRect(0, 0, W, H); g.restore(); }
   }
   function lukisB(b, t) { const im = GAMBAR[b.gambar]; if (!im || t < (b.dari ?? -1) || t > (b.hingga ?? 1e9) || (b.lebar && kamera(t).z > 1.15)) return; const w = b.w || 100, h = w * im.height / im.width; const gy = b.goyang || 0; g.drawImage(im, b.x - w / 2 + gy * Math.sin(t * 3.1), b.y - h + gy * .7 * Math.sin(t * 5.3 + 1), w, h); }   // goyang: benda terbang
   // ---------- teks bergaris (tiada kotak) ----------
   const teks = (s, x, y, z, isi, garisan = HIT, br = 900) => { g.font = `${br} ${z}px Sketsa`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round'; g.strokeStyle = garisan; g.lineWidth = z * .24; g.strokeText(s, x, y); g.fillStyle = isi; g.fillText(s, x, y); };
+  // tanda channel di atas kanan, sepanjang video (cfg.tanda = '' untuk tiada)
+  // nama channel: cfg menang; jika tiada, baca jenama.json di akar repo (fail PC pengguna). '' = memang tiada jenama
+  const channelKonsep = slug => { let v; try { const x = new XMLHttpRequest(); x.open('GET', '/jenama.json', false); x.send(); if (x.status === 200) v = JSON.parse(x.responseText)[slug]; } catch { } if (typeof v !== 'string') console.warn(`tiada nama channel untuk "${slug}": isi jenama.json (SKILL.md bahagian 0)`); return typeof v === 'string' ? v : ''; };
+  const CHANNEL = cfg.tanda ?? channelKonsep('sketsa-lidi');
+  const tanda = () => { const s = CHANNEL; if (!s) return; g.save(); g.globalAlpha = .85; g.font = '900 24px Sketsa'; teks(s, 518 - g.measureText(s).width / 2, 58, 24, '#FFFFFF'); g.restore(); };
   const TAJUK = (cfg.tajuk || '').split('\n');
   const CAP = []; for (const b of BARIS) { let kini = []; b.kata.forEach((x, i) => { kini.push(x); const n = b.kata.slice(i + 1).findIndex(q => /[.?!]$/.test(q.w)) + 1; if (i === b.kata.length - 1 || /[.?!]$/.test(x.w) || (/,$/.test(x.w) && kini.length >= 2 && n >= 2) || (kini.length >= 5 && n >= 2)) { CAP.push(kini); kini = []; } }); }
   function kapsyen(t) {
@@ -461,16 +495,16 @@ window.SKETSA = async (cfg) => {
     bentuk('M-10,884 L550,884 L550,970 L-10,970 Z', '#7A4E32', 5); garis([[0, 902], [540, 902]], 4, '#99653F');
     g.save(); g.translate(262, 960 + gg * 3); g.scale(z, z); g.rotate(-.07 + Math.sin(u * 3.4) * .1); g.translate(0, 176);
     for (const i of [0, 1]) lukisLengan(PEN, i, sendi(i ? 104 : -104, -226 - (i ? hentak : 1 - hentak) * 46, i), 'r'); g.restore();
-    if (cfg.reaksi?.teks !== '') { const k = anjal((u - .35) / .25); if (u > .35) { g.save(); g.translate(270, 118); g.scale(k, k); teks(cfg.reaksi?.teks || 'Follow Abang Lidi', 0, 0, 58, '#FFFFFF'); teks(cfg.reaksi?.teks2 || 'untuk sketsa seterusnya', 0, 44, 30, '#FFD83A'); g.restore(); } }
+    if (cfg.reaksi?.teks !== '') { const k = anjal((u - .35) / .25); if (u > .35) { g.save(); g.translate(270, 118); g.scale(k, k); const f = cfg.reaksi?.teks || `Follow ${CHANNEL || 'kami'}`; g.font = '900 58px Sketsa'; teks(f, 0, 0, Math.min(58, 58 * 510 / g.measureText(f).width), '#FFFFFF'); teks(cfg.reaksi?.teks2 || 'untuk sketsa seterusnya', 0, 44, 30, '#FFD83A'); g.restore(); } }
   }
   function lukis(t) {
     g = G; g.setTransform(S, 0, 0, S, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, W, H);
-    if (t >= TAMAT && REAKSI) return penonton(t);
+    if (t >= TAMAT && REAKSI) { penonton(t); return tanda(); }
     const [tp, , dt] = pada(TPT, t);
     if (tp.t > 0 && dt < .4 && !(TEMPAT[tp.v].potong && !tp.kad)) { const k = dua(dt / .4); g.save(); g.translate(-W * k, 0); g.beginPath(); g.rect(0, 0, W, H); g.clip(); dunia(tp.t - .001); g.restore(); g.save(); g.translate(W * (1 - k), 0); g.beginPath(); g.rect(0, 0, W, H); g.clip(); dunia(t); g.restore(); } else dunia(t);
     if (tp.kad && dt < 1.3) tp.kad.split('\n').forEach((s, i) => teks(s, 270, 228 + i * 54, 50 * anjal(dt / .3), '#FFFFFF'));   // kad boleh dua baris
     if (cfg.tajuk) TAJUK.forEach((s, i) => { g.font = '900 46px Sketsa'; const z = Math.min(46, 46 * 460 / Math.max(460, g.measureText(s).width)); teks(s, 270, 112 + i * 50, z, cfg.warnaTajuk || '#FFE14A'); });
-    kapsyen(t);
+    kapsyen(t); tanda();
   }
   // ---------- bunyi: fail assets/vo/<nama>.mp3; pada = saat, 'reaksi', atau 'cN' / 'cN+0.3' ----------
   for (const b of cfg.bunyi || []) { const m = /^(reaksi|terkejut|c\d+)([+-]\d*\.?\d+)?$/.exec(b.pada); ORDER.push(b.fail); START[b.fail] = +(typeof b.pada === 'number' ? b.pada : (m[1] === 'reaksi' ? TAMAT : m[1] === 'terkejut' ? Math.min(...Object.values(ISY).flatMap(q => q.rupa).filter(q => q.v === 'terkejut' && q.t > 0).map(q => q.t)) : START[m[1]]) + +(m[2] || 0)).toFixed(3); }
@@ -480,7 +514,28 @@ window.SKETSA = async (cfg) => {
   for (const [nm, q] of Object.entries(ISY)) { kedudukan(nm, TOTAL); for (const x of q.tempat) if (x.J && x.J.langkah > KAKI.langkah[1]) beri(`BADAN ${nm}: berjalan terlalu laju pada ${x.t.toFixed(1)} s (langkah ${x.J.langkah.toFixed(0)} unit); panjangkan lama`); }
   { const ps = Object.values(ISY).map(q => q.pose[0].v); if (ps.length > 1 && ps[0] === 'bersila' && ps.every(v => v === 'bersila')) beri('BADAN: semua watak bersila; pilih posisi ikut situasi'); }
   window.ZOMEO = { rangka, siluet, WATAK: Object.keys(cfg.watak), TOTAL, START, ORDER, seek: t => lukis(jepit(t, 0, TOTAL - .001)), BARIS, KATA, DRAF, TAMAT, amaran, RUPA: Object.keys(RUPA), TANGAN: Object.keys(TANGAN), RAMBUT: Object.keys(RAMBUT) };
-  window.ZOMEO_THUMB = () => lukis(cfg.thumb ?? TAMAT - .3);
+  window.ZOMEO_TANDA = () => { g = G; g.setTransform(S, 0, 0, S, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, W, H); tanda(); };   // tanda sahaja, latar lutsinar
+  // poster (thumbnail): zoom + kedudukan sahaja. Orang dan tempat ikut saat `thumb` (kejutan tidak bocor), muka ikut reaksi akhir.
+  // cfg.poster boleh menimpa: { hero, gaya: 'rapat' | 'depan' | 'zoom', watak: { nama: { rupa, tangan, … } }, susun, tajuk: [..], tajukY, besar, t }
+  const posterAuto = () => {
+    const p = { ...(cfg.poster || {}) }, t = p.t ?? cfg.thumb ?? .1, V = adaan(t).sort((a, b) => kedudukan(a, t).x - kedudukan(b, t).x), akhir = [...cfg.dialog].reverse().find(b => b.lain) || {}, ucap = [...cfg.dialog].reverse().find(b => b.siapa && V.includes(b.siapa));
+    const kuat = ['terkejut', 'beku', 'marah', 'risau', 'sedih', 'ketawa'], R = Object.fromEntries(V.map(nm => [nm, akhir.lain?.[nm]?.rupa])), hero = p.hero || kuat.map(r => V.find(nm => R[nm] === r)).find(Boolean) || ucap?.siapa || V[0];
+    const W2 = {}; for (const nm of V) { const o = W2[nm] = {}, r = R[nm] || (nm === ucap?.siapa ? ucap.rupa : null); if (r) o.rupa = r; const tg = pada(ISY[nm].tangan, t)[0].v, pg = pada(ISY[nm].pegang, t)[0].v; if (!cfg.watak[nm].imej && nm === hero && r === 'terkejut' && !pg && tg === 'rehat' && pada(ISY[nm].pose, t)[0].v === 'berdiri') o.tangan = 'pipi'; if (!pg && ['hulur', 'tunjuk', 'terang', 'buka', 'marah'].includes(tg)) o.tangan = 'rehat'; Object.assign(o, p.watak?.[nm]); }
+    const nmT = p.tempat || pada(TPT, t)[0].v, prop = (cfg.benda || []).some(b => (b.tempat || TPT0) === nmT && !(t < (b.dari ?? -1) || t > (b.hingga ?? 1e9))), bebas = !prop && !TEMPAT[nmT].imDepan && V.every(nm => !cfg.watak[nm].imej && pada(ISY[nm].pose, t)[0].v === 'berdiri');
+    let gaya = p.gaya || (bebas ? (hash(cfg.tajuk || '') % 2 ? 'rapat' : 'depan') : 'zoom'), susun = p.susun, kam = p.kamera;
+    if (!susun && gaya !== 'zoom') { const n = V.length, i = V.indexOf(hero), X = n === 1 ? [270] : n === 2 ? (gaya === 'rapat' ? [140, 400] : i === 0 ? [168, 462] : [78, 372]) : n === 3 ? [95, 270, 445] : V.map((_, k) => 80 + 380 * k / (n - 1));
+      const saiz = nm => ISY[nm].s / .84 * (n === 1 ? 1.75 : n === 2 ? (gaya === 'rapat' ? 1.4 : nm === hero ? 1.75 : 1.25) : nm === hero ? 1.3 : 1.05), aras = n === 1 || gaya === 'depan' ? 480 : 455;
+      susun = Object.fromEntries(V.map((nm, k) => { const s = saiz(nm), penuh = s / ISY[nm].s * .84; return [nm, { x: X[k], y: aras + 436 * penuh, s }]; })); }
+    if (!kam) kam = susun ? { kabur: .55 } : { ...kumpul(t, 1.7, 318), kabur: .4 };
+    return { t, nmT, W2, susun, kam, p };
+  };
+  window.ZOMEO_THUMB = () => {
+    if (window.__poster !== true) { const o = posterAuto(); window.__poster = true; SENYAP = true; for (const [nm, a] of Object.entries(o.W2)) for (const k in a) ISY[nm][k] = [{ t: -1, v: a[k] }]; TPT.splice(0, TPT.length, { t: 0, v: o.nmT }); KAM.splice(0, KAM.length, { t: o.t, v: { ...o.kam, susun: o.susun } }); window.__o = o; }
+    const { t, p } = window.__o; g = G; g.setTransform(S, 0, 0, S, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, W, H); dunia(t);
+    // tajuk besar dalam zon 3:4 (y 120–840) supaya tidak dipotong dalam grid profil
+    const kt = (cfg.tajuk || '').replace('\n', ' ').split(/ |(?<=\w-)/), bahagi = kt.slice(1).map((_, i) => [kt.slice(0, i + 1).join(' '), kt.slice(i + 1).join(' ')]).sort((a, b) => Math.max(a[0].length, a[1].length) - Math.max(b[0].length, b[1].length))[0], br = p.tajuk || ((cfg.tajuk || '').length <= 7 ? [kt.join(' ')] : bahagi || kt); let y = p.tajukY ?? 128;
+    br.forEach(s => { g.font = '900 100px Sketsa'; const z = Math.min(p.besar || 84, 100 * 470 / g.measureText(s).width); y += z * .5; teks(s, 270, y + z * .3, z, cfg.warnaTajuk || '#FFE14A'); y += z * .5; }); tanda();
+  };
   if (THUMB) { window.__thumb = true; window.ZOMEO_THUMB(); }
   else if (RENDER) lukis(0);
   else {

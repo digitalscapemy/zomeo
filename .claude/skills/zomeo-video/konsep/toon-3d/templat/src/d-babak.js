@@ -1,7 +1,7 @@
 // =====================================================================
 // GARIS MASA: setiap gerakan ikut perkataan VO
 // =====================================================================
-const JENAMA = 'NAMA CHANNEL'; // GANTI
+const JENAMA = 'NAMA CHANNEL'; // GANTI dengan <CHANNEL> (jenama.json)
 // belum ada timings.json? masa dianggar daripada ../vo.md supaya preview boleh ditonton sebelum VO dijana
 async function anggar() { const md = await (await fetch('../vo.md')).text(), o = {}; for (const m of md.matchAll(/^## (c\d+)[^\n]*\n([\s\S]*?)(?=^## |^---|$(?![\s\S]))/gm)) { let t = 0; const words = m[2].split(/\r?\n/).filter(l => l.startsWith('>')).join(' ').replace(/[>*]/g, ' ').trim().split(/\s+/).map(w => { const x = { w, t: +t.toFixed(2) }; t += 0.42 + (/[.?!…]$/.test(w) ? 0.4 : 0); return x; }); o[m[1]] = { dur: +t.toFixed(2), words }; } console.log('masa ANGGARAN daripada vo.md'); return o; }
 const TR = await fetch('timings.json?v=' + Date.now());

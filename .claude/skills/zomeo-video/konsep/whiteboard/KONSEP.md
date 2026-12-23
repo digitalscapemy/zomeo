@@ -1,7 +1,7 @@
 # Konsep: Whiteboard
 
 **Slug:** `whiteboard` · **Status:** sedia (rupa diluluskan user 22 Dis 2026) · **Contoh teknikal:** `style-test/whiteboard/` (kod dan rupa sahaja; jangan guna topik atau petanya)
-**Channel:** Ekonomik (user 22 Dis 2026), bukan Zomeo. Teks penutup, ayat follow dalam VO, thumbnail dan social.md konsep ini guna nama Ekonomik (hashtag `#ekonomik`, bukan `#zomeo`; buang juga tagline Zomeo dalam templat YouTube). **Tanda EKONOMIK kuning kekal di atas tajuk pada setiap frame dan thumbnail** (user 22 Dis 2026: "pastikan semua video ada brand ekonomik"); enjin melukisnya sendiri (`jenama()`), jangan padam dan jangan letak gambar di y < 115.
+**Channel:** `<CHANNEL>` daripada user (`SKILL.md` bahagian 0): teks penutup, ayat follow dalam VO, thumbnail, social.md dan hashtag. **Watermark nama channel, kuning, di atas kanan pada setiap frame dan thumbnail**; enjin melukisnya sendiri (`jenama()`) daripada `jenama.json`, jangan padam dan jangan letak gambar di y < 115.
 **Rupa:** papan **hitam**, garis kapur dilukis serentak dengan suara, satu gambar induk yang menyala bahagian demi bahagian, orang lidi berkepala kartun (Adam, Sara), caption karaoke. "Whiteboard" ialah nama gaya (lukisan sambil menerangkan); latarnya kekal hitam.
 **Sesuai untuk:** beza dua benda, punca masalah, tahap, sebab dan akibat; duit, bisnes, kerja, tabiat, fakta. **Kurang sesuai untuk:** haiwan atau tempat yang perlu nampak rupa sebenar (guna Toon 3D).
 
@@ -30,7 +30,7 @@ User beri tajuk → langkah 1–3, kemudian **tunjuk dan tunggu lulus**. Jika us
 6. **Semak → betulkan → preview → render.**
 7. **social.md** (templat dalam `templates/` skill ini), rekod dalam `CLAUDE.local.md`, tambah peta dalam `idea/terpakai/whiteboard.md`.
 
-Folder: `videos/ekonomik/NN-<slug>/{vo.md, storyboard.md, social.md, assets/vo/, scene/{index.html, babak.js, scribe/}, export/}`. Tulis `**Konsep:** Whiteboard` dalam vo.md.
+Folder: `videos/<slug-channel>/NN-<slug>/{vo.md, storyboard.md, social.md, assets/vo/, scene/{index.html, babak.js, scribe/}, export/}`. Tulis `**Konsep:** Whiteboard` dalam vo.md.
 
 ## Skrip
 **110–170 perkataan, 60–90 saat.** Topik kecil: 65–80 perkataan, 35–40 saat. Bukan lebih 2 minit.
@@ -43,7 +43,7 @@ Folder: `videos/ekonomik/NN-<slug>/{vo.md, storyboard.md, social.md, assets/vo/,
 | Isi × 3–5 | 8–14 s setiap satu | Nama bahagian → maksud dengan perkataan biasa → **contoh yang boleh dilihat** → akibat |
 | Peta kembali | 4–8 s | Semua bahagian serentak; tunjuk hubungannya |
 | Tindakan | 6–12 s | Setiap bahagian dibaiki, ikut susunan yang sama |
-| Penutup | 4–6 s | Satu soalan pilihan + "Follow Ekonomik untuk…" |
+| Penutup | 4–6 s | Satu soalan pilihan + "Follow <CHANNEL> untuk…" |
 
 - Ayat 4–10 perkataan, satu gambar setiap ayat. Uji: "apa yang tangan lukis semasa ayat ini?" Tiada jawapan bermakna ayat itu perlu ditukar kepada benda, orang atau nombor.
 - **Takrif, kemudian contoh, setiap kali.** Contoh mesti kerja sebenar: "sepuluh rumah sehari", bukan "tingkatkan usaha".

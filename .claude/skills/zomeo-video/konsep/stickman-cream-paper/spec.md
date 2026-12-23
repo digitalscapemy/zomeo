@@ -21,7 +21,9 @@
 
 | Medan atas | Nilai |
 |---|---|
-| `latar` | `krim`, `tan`, `pasir` atau `[r,g,b]` |
+| `latar` | `krim`, `tan`, `pasir`, `langit`, `pudina`, `mentega`, `pic`, `ros`, `lavender`, `kabus`, `epal`, `firus`, atau `[r,g,b]` cerah |
+| `permukaan` | `kosong` (lalai), `bergaris`, `graf`, `titik`, `gabus`, `kadbod`, `lipatan`, `fabrik`, `jalur`, `bingkai` |
+| `tera` | tera air jenama atas kanan, lalai nama channel dalam `jenama.json`; `""` = tiada |
 | `caption` | `kata` (huruf besar), `asal` (ikut teks), `tiada` |
 | `laju` | 1.0 lalai; jangan percepatkan VO Melayu |
 | `jeda` | `{"nombor perkataan": saat}`: senyap tambahan **sebelum** perkataan itu. Gambar dan caption ikut beranjak sendiri |
