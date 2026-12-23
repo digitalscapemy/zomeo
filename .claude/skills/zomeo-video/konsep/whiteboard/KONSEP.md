@@ -86,6 +86,19 @@ Setiap babak mesti ada **satu gerakan bermakna**. Tukar jenis gambar setiap baba
 
 **Rentak:** garis siap dalam 0.3–0.6 s; babak keluar 0.22 s (pudar); benda atau gerakan baharu setiap ±1 s, jangan statik melebihi 2.6 s. Benda pertama setiap babak mula dilukis dalam 0.3 s (`pada: .1`), walaupun ayatnya baru bermula, dan peta yang kekal menyambung dua babak.
 
+## Zon selamat: satu fail untuk YouTube Shorts, Reels dan TikTok
+Jangan buat versi berasingan. Semua ukuran pada 1080x1920 (enjin memakai separuhnya, 540x960).
+- Semua teks antara y 180 dan 1450, x 40 dan 1040. Di bawah y 840, teks tidak melepasi x 900 (lajur butang).
+- Watermark channel: kanan atas, garis dasar y ±224, tepi kanan x 1020, dari frame pertama hingga akhir. Tajuk: garis dasar pertama y ±336, dikecilkan jika lebar.
+- Sari kata: tengah, baris terakhir y 1400, lebar maksimum 690, paling banyak dua baris; baris tambahan naik ke atas. Ayat panjang disambung pada halaman seterusnya.
+- Label, nombor, tag harga dan "Follow" ikut zon yang sama. Teks tidak menutup muka atau objek utama.
+
+Enjin menyusunnya sendiri (`susunZon()`): kamera setiap babak dialih atau dikecilkan sedikit supaya label masuk zon **bersama** objeknya, kemudian baki kecil label dibetulkan dengan alihan tetap, dan sari kata naik satu ayat penuh jika masih menutup muka. Matikan bagi satu babak dengan `zon: false`. Letak gambar penting di x 60–880 dan y 440–1260 supaya enjin tidak perlu mengalih jauh.
+
+Wajib sebelum render, setiap video mesti **lulus**:
+`node .claude/skills/zomeo-video/konsep/ilustrasi-warna/skrip/semak-teks.mjs videos/<folder> …`
+Kemudian tengok sendiri dengan kawasan aplikasi ditanda merah: `skrip/lembar.mjs <keluaran> videos/<folder> --ui` (dalam `konsep/ilustrasi-warna/`). Semakan mengukur teks, muka dan `p.ikon`; bentuk bebas perlu dilihat dengan mata.
+
 ## Gambar
 Kod dahulu: garisan dilukis dengan `p.laluan` supaya boleh dilukis di depan mata. Codex CLI hanya untuk yang kod tidak boleh buat cantik, iaitu **kepala watak** baharu: `rujukan/codex.md`. Watak sedia ada: `assets/kepala/{adam,sara}-{tenang,runsing,terkejut,gembira}.png`.
 

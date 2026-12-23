@@ -88,7 +88,7 @@ window.PAPAN = async (cfg) => {
   // ---------- kanvas ----------
   const bing = document.getElementById('frame'), S = RENDER ? Math.max(1, devicePixelRatio) : 2;
   const baru = () => { const k = document.createElement('canvas'); k.width = W * S; k.height = H * S; const g = k.getContext('2d'); g.scale(S, S); return [k, g]; };
-  const [utama, G] = baru(), [dakwat, D] = baru(), [latar, L] = baru();
+  let [utama, G] = baru(), [dakwat, D] = baru(); const [latar, L] = baru();
   utama.style.cssText = 'width:100%;height:100%;display:block'; bing.appendChild(utama);
   // fon + kepala
   const fon = (n, f, o) => { const x = new FontFace(n, `url("${SKILL}assets/fon/${f}")`, o); document.fonts.add(x); return x.load(); };
@@ -138,7 +138,11 @@ window.PAPAN = async (cfg) => {
   const corak = D.createPattern(butir, 'repeat'); corak.setTransform(new DOMMatrix().scale(.62));
 
   // ---------- pena ----------
-  let kepalaGilir = [], cahayaGilir = [], REK = null;
+  let kepalaGilir = [], cahayaGilir = [], REK = null, ZON = null, LAPIS = '', KIRAAN = new Map(), AL = [0, 0, 1];
+  // AL = alihan babak semasa pada skrin [dx, dy, k] di sekitar (270, 440); kotak dicatat selepas alihan
+  const LABEL = new Map();
+  const pindah = (x, y) => [270 + (x - 270) * AL[2] + AL[0], 440 + (y - 440) * AL[2] + AL[1]];
+  const catatZon = (jenis, s, x0, y0, x1, y1) => { if (!ZON) return; const [a, b] = pindah(x0, y0), [c2, d] = pindah(x1, y1); ZON.push({ jenis, s, lapis: LAPIS, x0: a, y0: b, x1: c2, y1: d }); return ZON.at(-1); };
   function pena(b, t, A) {
     const p = { t, lama: b.z - b.a, W, H, WARNA, camp, dua, licin, lompat, jepit, thumb: !!b.thumb };
     const m = p.m = s => s == null ? 0 : typeof s === 'number' ? s : (b.masa?.[s] ?? cari(s, b.a, b.z) - b.a);
@@ -157,7 +161,7 @@ window.PAPAN = async (cfg) => {
     p.lantai = (y, o = {}) => p.garis(o.x1 ?? 70, y, o.x2 ?? 470, y, { lama: .5, ...o });
     p.kotak = (x, y, w, h, o) => p.laluan(kot(-w / 2, -h / 2, w, h), { ...o, x, y });
     p.bulat = (x, y, r, o) => p.laluan(bul(0, 0, r), { ...o, x, y });
-    p.ikon = (n, x, y, s = 1, o = {}) => IKON[n] ? p.laluan(IKON[n], { lama: .6, ...o, x, y, s }) : beri(`ikon "${n}" tiada`);
+    p.ikon = (n, x, y, s = 1, o = {}) => IKON[n] ? (ZON && p.k(o.pada, .1) > 0 && pudar(o) > .35 && (() => { const q = titik(IKON[n]).subs.flatMap(z => z.p.map(v => alih(v, { ...o, x, y, s }))), a = q.map(v => v[0]), b2 = q.map(v => v[1]); catatZon('benda', n, Math.min(...a), Math.min(...b2), Math.max(...a), Math.max(...b2)); })(), p.laluan(IKON[n], { lama: .6, ...o, x, y, s })) : beri(`ikon "${n}" tiada`);
     p.silang = (x, y, r = 22, o = {}) => p.laluan(`M${-r},${-r} L${r},${r} M${r},${-r} L${-r},${r}`, { warna: 'jingga', tebal: 5, lama: .3, ...o, x, y });
     p.betul = (x, y, r = 18, o = {}) => p.laluan(`M${-r},0 L${-r * .25},${r * .7} L${r},${-r * .8}`, { warna: 'hijau', tebal: 5, lama: .3, ...o, x, y });
     p.panah = (x1, y1, x2, y2, o = {}) => {
@@ -169,10 +173,12 @@ window.PAPAN = async (cfg) => {
     p.bidang = (pts, o = {}) => { const al = pudar(o) * p.k(o.pada, .3); if (al <= 0) return; D.save(); D.globalAlpha = al * (o.isiAlfa ?? .45); D.fillStyle = c(o.warna || 'kuning'); D.beginPath(); pts.forEach((z, i) => i ? D.lineTo(...z) : D.moveTo(...z)); D.closePath(); D.fill(); D.restore(); };
     p.syiling = (x, y, o = {}) => { const r = o.r ?? 13; p.bulat(x, y, r, { warna: 'kuning', tebal: 2.4, lama: .25, isi: 'kuning', isiAlfa: .16, ...o }); p.teks('RM', x, y + r * .33, { warna: 'kuning', fon: 'biasa', saiz: r * .92, ...o, ikon: true, sauh: 'center' }); };
     p.teks = (s, x, y, o = {}) => {
+      let kunci; if (o.zon !== 'tajuk' && (!o.ikon || o.zon)) { const a = `${BAB.findIndex(q => q.a === b.a)}|${s}`, n = (KIRAAN.get(a) || 0) + 1; KIRAAN.set(a, n); kunci = `${a}|${n}`; const q = LABEL.get(kunci); if (q) { x += q[0] / AL[2]; y += q[1] / AL[2]; if (q[2] < 1) o = { ...o, saiz: (o.saiz ?? 24) * q[2] }; } }
       const f = { tajuk: 'Tajuk', tulis: 'Tulis', biasa: 'Biasa' }[o.fon || 'tulis'], z = o.saiz ?? 24, u = p.k(o.pada, o.cara === 'taip' ? s.length * .035 : .22), al = pudar(o);
       D.save(); D.font = `${o.fon === 'biasa' ? 700 : 400} ${z}px ${f}`; D.textAlign = o.sauh || 'center'; const lb = D.measureText(s).width;
       if (REK && !o.ikon) { const x0 = D.textAlign === 'center' ? x - lb / 2 : D.textAlign === 'right' ? x - lb : x; catat(o, 'teks', { s, x0, x1: x0 + lb, y0: y - z * .75, y1: y + z * .1, z }); }
       if (u > 0 && al > 0) {
+        if (ZON && al * u > .35) { const q = D.measureText(o.cara === 'taip' ? s.slice(0, Math.ceil(s.length * jepit((t - m(o.pada)) / (s.length * .035)))) : s); const r = catatZon(o.zon || (o.ikon ? 'ikon' : 'teks'), s, x - q.actualBoundingBoxLeft, y - q.actualBoundingBoxAscent, x + q.actualBoundingBoxRight, y + q.actualBoundingBoxDescent); r.kunci = kunci; }
         D.globalAlpha = al * (o.cara ? 1 : u); D.fillStyle = c(o.warna || 'putih'); D.translate(x, y); if (o.rot) D.rotate(o.rot * Math.PI / 180);
         if (o.cara === 'cop') { const k = camp(1.7, 1, u); D.globalAlpha = al * u; D.scale(k, k); }
         D.fillText(o.cara === 'taip' ? s.slice(0, Math.ceil(s.length * jepit((t - m(o.pada)) / (s.length * .035)))) : s, 0, 0);
@@ -198,6 +204,7 @@ window.PAPAN = async (cfg) => {
       for (const [n, q] of [['kiri', -1], ['kanan', 1]]) { const [a1, a2] = (o[n] || [22, 12]).map(v => v * Math.PI / 180), ex = x + q * Math.sin(a1) * 30 * s, ey = bahu + Math.cos(a1) * 30 * s, hx = ex + q * Math.sin(a2) * 30 * s, hy = ey + Math.cos(a2) * 30 * s; sg(x, bahu, ex, ey, .4); sg(ex, ey, hx, hy, .6); tangan[n] = [hx, hy]; }
       D.restore();
       const im = KEPALA[(o.siapa || 'adam') + '-' + (o.rupa || 'tenang')];
+      if (im && ZON && pudar(o) * u > .35) { const hy = bahu - 8 * s - cr + naf; catatZon('muka', '', x - 27 * s, hy - 34 * s, x + 27 * s, hy + 34 * s); }
       if (im) kepalaGilir.push([im, x, bahu - 8 * s - cr + naf, cr * 2.15, (o.senget || 0) + Math.sin(g * 1.3 + x) * 1.6, pudar(o) * jepit(u / .35), .82 + .18 * lompat(u / .4)]);
       return tangan;
     };
@@ -213,34 +220,39 @@ window.PAPAN = async (cfg) => {
     // semua koordinat peta relatif pusat (0,0); pembantu mengalih dan mengecilkan
     const g = (d, op = {}) => p.laluan(d, { tebal: camp(1.7, 3, jepit(s)), ...op, kemajuan: (op.kemajuan ?? 1) * lukisK, alfa: (op.alfa ?? 1) * u, x: x + (op.x || 0) * s, y: y + (op.y || 0) * s, s: s * (op.s ?? 1) });
     cfg.peta({ ...p, garis: g, x, y, s, T, i, bab: b, aktif: b.aktif ?? 0, siap: b.siap ?? 0, kBab: k, kLukis: lukisK,
-      teks: (z, tx, ty, op = {}) => (op.saiz ?? 24) * s < 11 ? 0 : p.teks(z, x + tx * s, y + ty * s, { pada: -9, ...op, ikon: true, saiz: (op.saiz ?? 24) * s, alfa: (op.alfa ?? 1) * u * jepit(lukisK * 2 - 1) }),
+      teks: (z, tx, ty, op = {}) => (op.saiz ?? 24) * s < 11 ? 0 : p.teks(z, x + tx * s, y + ty * s, { pada: -9, ...op, ikon: true, zon: 'teks', saiz: (op.saiz ?? 24) * s, alfa: (op.alfa ?? 1) * u * jepit(lukisK * 2 - 1) }),
       bidang: (pts, op = {}) => p.bidang(pts.map(z => [x + z[0] * s, y + z[1] * s]), { pada: -9, ...op, alfa: (op.alfa ?? 1) * u * jepit(lukisK * 2 - 1) }),
       cahaya: (cx, cy, r, op = {}) => p.cahaya(x + cx * s, y + cy * s, Math.max(r * s, 24), { pada: -9, ...op }) });
   }
+  const LTK = { tanda: 112, kanan: 510, tajuk: 168, sari: 700, lebar: 345 }; // garis dasar dan tepi, unit 540x960 (rujukan/enjin.md "Zon skrin")
   function lukisTajuk(b, p) {
-    if (b.tajuk) p.teks(b.tajuk, 270, 172, { fon: 'tajuk', saiz: Math.min(58, 58 * 440 / Math.max(440, lebar(b.tajuk, 58))), pada: b.tajukPada ?? (b === BAB[0] ? -.3 : .05), warna: b.warnaTajuk });
-    if (b.sub) p.teks(b.sub, 270, 210, { fon: 'biasa', saiz: 21, warna: 'jingga', pada: b.subPada ?? .3 });
+    if (b.tajuk) p.teks(b.tajuk, 270, LTK.tajuk, { zon: 'tajuk', fon: 'tajuk', saiz: Math.min(lebar(b.tajuk, 58) > 212 ? 53 : 58, 58 * 440 / Math.max(440, lebar(b.tajuk, 58))), pada: b.tajukPada ?? (b === BAB[0] ? -.3 : .05), warna: b.warnaTajuk });
+    if (b.sub) p.teks(b.sub, 270, LTK.tajuk + 38, { zon: 'tajuk', fon: 'biasa', saiz: 21, warna: 'jingga', pada: b.subPada ?? .3 });
   }
   const lebar = (s, z) => { D.save(); D.font = `${z}px Tajuk`; const w = D.measureText(s).width; D.restore(); return w; };
+  // ---------- sari kata: paling banyak dua baris selebar LTK.lebar; ayat panjang disambung pada halaman seterusnya, baris terakhir di aras yang sama sepanjang ayat ----------
+  const TB = 34, SP = 8, lebarKata = (G.save(), G.font = '700 26px Biasa', new Map(KATA.map(x => [x, G.measureText(x.w).width]))); G.restore(); const lebarBaris = ks => ks.reduce((a, x) => a + lebarKata.get(x) + SP, -SP);
+  const duaBaris = ks => { if (lebarBaris(ks) <= LTK.lebar) return [ks]; let r = null, w = 1e9; for (let i = 1; i < ks.length; i++) { const z = Math.max(lebarBaris(ks.slice(0, i)), lebarBaris(ks.slice(i))); if (z < w) { w = z; r = [ks.slice(0, i), ks.slice(i)]; } } return w <= LTK.lebar ? r : null; };
+  const halaman = ks => { if (ks.length < 2 || duaBaris(ks)) return [ks]; let r = 1, w = 1e9; for (let i = 1; i < ks.length; i++) { const z = Math.abs(lebarBaris(ks.slice(0, i)) - lebarBaris(ks.slice(i))) - (/,$/.test(ks[i - 1].w) ? 90 : 0); if (z < w) { w = z; r = i; } } return [...halaman(ks.slice(0, r)), ...halaman(ks.slice(r))]; };
+  CAP.splice(0, CAP.length, ...CAP.flatMap(halaman)); const BRS = CAP.map(k => duaBaris(k) || [k]), AYAT = [], ARAS = []; { let n = 0; CAP.forEach((k, i) => { AYAT[i] = n; if (/[.?!]$/.test(k.at(-1).w)) n++; }); }
+  const kotakCap = (i, y) => { const l = Math.max(...BRS[i].map(lebarBaris)) / 2; return { x0: 270 - l, x1: 270 + l, y0: y - (BRS[i].length - 1) * TB - 21, y1: y + 7 }; };
+  const capPada = T => { let i = 0; CAP.forEach((k, n) => { if (T >= k[0].s - .14) i = n; }); return T > CAP[i].at(-1).e + 1.1 ? -1 : i; };
   function caption(T) {
-    let i = -1; CAP.forEach((k, n) => { if (T >= k[0].s - .14) i = n; }); if (i < 0) i = 0; const kk = CAP[i];
-    if (T > kk.at(-1).e + 1.1) return; G.save(); G.font = '700 26px Biasa'; G.textBaseline = 'alphabetic';
-    const sp = 8, jum = kk.reduce((a, x) => a + G.measureText(x.w).width + sp, -sp), had = jum > 880 ? 440 : jum > 440 ? Math.min(440, jum / 2 + 45) : 440; let brs; // dua baris seimbang; jika perkataan panjang memaksa tiga, guna lebar penuh
-    for (const had2 of [had, 440]) { brs = [[]]; let lb = 0;
-    for (const x of kk) { const w = G.measureText(x.w).width; if (lb + w > had2 && brs.length < 3) { brs.push([]); lb = 0; } brs.at(-1).push([x, w]); lb += w + sp; }
-    if (brs.length < 3) break; }
-    if (brs.length > 2) beri(`caption 3 baris: "${kk.map(x => x.w).join(' ')}"`);
-    brs.forEach((br, r) => { let x = 270 - (br.reduce((a, [, w]) => a + w + sp, -sp)) / 2;
-      for (const [q, w] of br) { const u = jepit((T - q.s + .06) / .14), kunci = KUNCI.has(bersih(q.w));
-        G.save(); if (u < 1) G.filter = `blur(${((1 - u) * 3.2 * S).toFixed(2)}px)`; G.globalAlpha = camp(.26, 1, u); G.fillStyle = u > 0 && kunci ? WARNA.kuning : '#F6F2EA'; G.fillText(q.w, x, 690 + r * 34); G.restore(); x += w + sp; } });
+    const i = capPada(T); if (i < 0) return; const y0 = (ARAS[AYAT[i]] ?? LTK.sari) - (BRS[i].length - 1) * TB; G.save(); G.font = '700 26px Biasa'; G.textBaseline = 'alphabetic'; AL = [0, 0, 1];
+    BRS[i].forEach((br, r) => { let x = 270 - lebarBaris(br) / 2; catatZon('sari', br.map(q => q.w).join(' '), x, y0 + r * TB - 21, x + lebarBaris(br), y0 + r * TB + 7);
+      for (const q of br) { const u = jepit((T - q.s + .06) / .14), kunci = KUNCI.has(bersih(q.w));
+        G.save(); if (u < 1) G.filter = `blur(${((1 - u) * 3.2 * S).toFixed(2)}px)`; G.globalAlpha = camp(.26, 1, u); G.fillStyle = u > 0 && kunci ? WARNA.kuning : '#F6F2EA'; G.fillText(q.w, x, y0 + r * TB); G.restore(); x += lebarKata.get(q) + SP; } });
     G.restore();
   }
   function lukis(T, babPaksa) {
-    T = Math.max(0, T); let i = babPaksa ?? 0; if (babPaksa == null) BAB.forEach((b, n) => { if (T >= b.a) i = n; });
+    KIRAAN.clear(); T = Math.max(0, T); let i = babPaksa ?? 0; if (babPaksa == null) BAB.forEach((b, n) => { if (T >= b.a) i = n; });
     const b = BAB[i], A = i === BAB.length - 1 ? 1 : 1 - jepit((T - b.z + .24) / .22), t = T - b.a;
     kepalaGilir = []; cahayaGilir = []; D.clearRect(0, 0, W, H);
-    lukisPeta(i, T);
-    const p = pena(b, t, A); lukisTajuk(b, p); b.lukis?.(p);
+    // gambar babak dialih sedikit ke dalam zon selamat; alihan bertukar perlahan pada mula babak supaya peta tidak melompat
+    const g1 = b.geser || [0, 0, 1], g2 = BAB[i - 1]?.geser || (i ? [0, 0, 1] : g1), kg = babPaksa == null ? dua(t / .6) : 1, p = pena(b, t, A); AL = g1.map((v, j) => camp(g2[j], v, kg)); LAPIS = kg < 1 ? 'gerak' : '';
+    D.save(); D.translate(270 + AL[0], 440 + AL[1]); D.scale(AL[2], AL[2]); D.translate(-270, -440); lukisPeta(i, T); b.lukis?.(p); D.restore();
+    const alih2 = AL; kepalaGilir = kepalaGilir.map(z => { const [x, y] = pindah(z[1], z[2]); return [z[0], x, y, z[3] * alih2[2], ...z.slice(4)]; }); cahayaGilir = cahayaGilir.map(z => { const [x, y] = pindah(z[0], z[1]); return [x, y, z[2] * alih2[2], ...z.slice(3)]; });
+    AL = [0, 0, 1]; LAPIS = ''; lukisTajuk(b, p);
     D.save(); D.globalCompositeOperation = 'destination-out'; D.fillStyle = corak; D.fillRect(0, 0, W, H); D.restore();
     G.globalAlpha = 1; G.filter = 'none'; G.drawImage(latar, 0, 0, W, H);
     G.save(); G.globalCompositeOperation = 'lighter';
@@ -254,9 +266,43 @@ window.PAPAN = async (cfg) => {
   const JENAMA = (cfg.jenama ?? channelKonsep('whiteboard')).toUpperCase();
   function jenama() {
     if (!JENAMA) return; G.save(); G.font = '26px Tajuk'; G.textBaseline = 'alphabetic'; G.letterSpacing = '4px';
-    const w = G.measureText(JENAMA).width - 4; G.fillStyle = WARNA.kuning; G.globalAlpha = .95; G.fillText(JENAMA, W - 20 - w, 96); G.restore();
+    const q = G.measureText(JENAMA), w = q.width - 4; G.fillStyle = WARNA.kuning; G.globalAlpha = .95; G.fillText(JENAMA, LTK.kanan - w, LTK.tanda); catatZon('tanda', JENAMA, LTK.kanan - w, LTK.tanda - q.actualBoundingBoxAscent, LTK.kanan, LTK.tanda); G.restore();
   }
   const seek = T => { T = jepit(T, 0, TOTAL); lukis(T); jenama(); caption(T); };
+  const zon = T => { ZON = []; seek(T); const r = ZON; ZON = null; return r; };
+  // ---------- susun ikut zon selamat: gerakkan kamera babak sedikit, kemudian naikkan sari kata satu ayat penuh jika masih menutup muka ----------
+  const tindih = (a, b, m = 2) => Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0) > m && Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > m;
+  const litup = (a, b) => Math.max(0, Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)) * Math.max(0, Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0)) / Math.max(1, (b.x1 - b.x0) * (b.y1 - b.y0));
+  const MULA = () => .6;
+  const HIASAN = /^(awan|pokok|kelapa|pisang|rumput|semak|bintang|bulan|matahari|daun)$/; // hiasan latar: tidak mengubah kamera atau sari kata
+  function susunZon() {
+    const G0 = G, D0 = D, k1 = () => { const k = document.createElement('canvas'); k.width = k.height = 4; return k.getContext('2d'); }; G = k1(); D = k1(); // lukis ke kanvas kecil: kedudukan sahaja, tanpa kos piksel
+    const ukurPada = (T, i) => { ZON = []; lukis(T, i); const r = ZON; ZON = null; return r; }, tulis = z => z.jenis === 'teks' || z.jenis === 'harga', nampak = z => !HIASAN.test(z.s) && (z.x0 + z.x1) / 2 > 0 && (z.x0 + z.x1) / 2 < W && z.y1 > 0 && z.y0 < 760;
+    BAB.forEach((b, i) => { if (b.zon === false) return;
+      for (let pusing = 0; pusing < 2; pusing++) {
+        const K = [], ada1 = new Map(), masukK = (z, w, sr) => { const kunci = [w, z.x0, z.y0, z.x1, z.y1, sr?.x0 ?? 0, sr?.y0 ?? 0].map(v => Math.round(v / 3)).join(); if (ada1.has(kunci)) ada1.get(kunci)[3]++; else { const q = [z, w, sr, 1]; ada1.set(kunci, q); K.push(q); } }; let nK = 0; for (let T = b.a + (i ? .6 : 0) + .05; T < Math.min(b.z, TOTAL); T += .35) { const n = capPada(T), sr = n < 0 ? null : kotakCap(n, LTK.sari); for (const z of ukurPada(T, i)) if ((z.lapis === '' || z.lapis === 'dunia') && z.jenis !== 'tajuk' && nampak(z)) { nK++; if (tulis(z) || z.jenis === 'ikon') masukK(z, 0, sr); else if (z.jenis === 'muka') masukK(z, 1, sr); else if (z.jenis === 'benda' && (z.y0 >= 214 || (sr && litup(sr, z) > .25))) masukK(z, 2, sr); else if (z.jenis === 'bentuk' && z.x1 - z.x0 > 26) masukK(z, 3, sr); } }
+        const kos = ([dx, dy, k]) => { let jum = 0; const PT = new Map(); for (const [z, w, sr, bil] of K) { let j = 0; const q = { x0: 270 + (z.x0 - 270) * k + dx, x1: 270 + (z.x1 - 270) * k + dx, y0: 440 + (z.y0 - 440) * k + dy, y1: 440 + (z.y1 - 440) * k + dy }, lebih = (v, asal) => Math.max(0, v) + (v > 0 && asal <= 0 ? 4 : 0);
+            if (w === 0) { j += 6 * (Math.max(0, 22 - q.x0) + Math.max(0, q.x1 - (q.y1 > 418 ? 448 : 518)) + Math.max(0, 215 - q.y0)); if (sr && q.x1 > sr.x0 - 4 && q.x0 < sr.x1 + 4 && q.y1 > sr.y0 - 4 && q.y0 < sr.y1) j += 6 * (q.y1 - sr.y0 + 4); else if (q.y1 > 723) j += 6 * (q.y1 - 723); PT.set(z.s, Math.max(PT.get(z.s) || 0, j)); j = 0; }
+            else if (w === 3) { const lebar3 = z.x1 - z.x0 > 300; let e2 = 0; // latar lebar mesti terus menutup tepi skrin
+              if (lebar3 && z.y1 >= 955) e2 = Math.max(e2, 962 - q.y1); if (lebar3 && z.y0 <= 4) e2 = Math.max(e2, q.y0); if (lebar3 && z.x0 <= 2) e2 = Math.max(e2, q.x0); else j += .3 * lebih(2 - q.x0, 2 - z.x0); if (lebar3 && z.x1 >= 538) e2 = Math.max(e2, 540 - q.x1); else j += .3 * lebih(q.x1 - 538, z.x1 - 538); PT.set('', Math.max(PT.get('') || 0, 4 * e2)); }
+            else if (w === 1) { j += lebih(12 - q.x0, 12 - z.x0) + lebih(q.x1 - 528, z.x1 - 528) + 3 * lebih(212 - q.y0, 212 - z.y0); if (sr) j += 120 * Math.max(0, litup(sr, q) - .03); if (z.y1 - z.y0 < 140 && z.y1 > 160) PT.set('m', Math.max(PT.get('m') || 0, 3 * Math.max(0, 212 - q.y0))); }
+            else { j += .3 * (lebih(4 - q.x0, 4 - z.x0) + lebih(q.x1 - 536, z.x1 - 536) + lebih(210 - q.y0, 210 - z.y0)); if (sr) j += 25 * Math.max(0, litup(sr, q) - .2); } jum += j * bil; }
+          return jum / Math.max(1, nK) * 30 + [...PT.values()].reduce((a, v) => a + v, 0) * .12 + (Math.abs(dx) + Math.abs(dy)) * .035 + (1 - k) * 45; };
+        let r = [0, 0, 1], v = kos(r); if (v < .02) break; const k0 = .74 / (b.geser?.[2] ?? 1); for (const k of [1, .95, .9, .85]) if (k >= k0) for (let dy = -56; dy <= 28; dy += 14) for (let dx = -72; dx <= 72; dx += 12) { const q = [dx, dy, k], y = kos(q); if (y < v - 1e-6) { v = y; r = q; } } for (const l of [6, 3, 1]) for (let ada = true; ada;) { ada = false; for (const d of [[l, 0], [-l, 0], [0, l], [0, -l], [0, 0, l / 200], [0, 0, -l / 200]]) { const q = [r[0] + d[0], r[1] + d[1], Math.max(k0, Math.min(1, r[2] + (d[2] || 0)))], y = kos(q); if (y < v - 1e-6) { v = y; r = q; ada = true; } } }
+        if (!r[0] && !r[1] && r[2] === 1) break; const [a, c2, e] = b.geser || [0, 0, 1]; b.geser = [a * r[2] + r[0], c2 * r[2] + r[1], e * r[2]];
+      } });
+    // baki kecil selepas kamera: alihan tetap bagi satu label sepanjang babaknya; dikecilkan hanya jika lebih lebar daripada zon
+    BAB.forEach((b, i) => { if (b.zon === false) return; const L = new Map(); for (let T = b.a + (i ? MULA(b) : 0) + .05; T < Math.min(b.z, TOTAL); T += .2) for (const z of ukurPada(T, i)) if (tulis(z) && z.lapis !== 'lama' && z.kunci && nampak(z)) { if (!L.has(z.kunci)) L.set(z.kunci, []); L.get(z.kunci).push(z); }
+      for (const [k, zs] of L) { // kedudukan rehat = median; label yang sentiasa bergerak merentas skrin tidak dialih, kerana ia akan terpisah daripada objeknya
+        const tengah = zs.map(z => (z.x0 + z.x1) / 2).sort((a, c2) => a - c2)[zs.length >> 1], R = zs.filter(z => Math.abs((z.x0 + z.x1) / 2 - tengah) < 12); if (R.length < zs.length * .5) continue;
+        const q = { x0: Math.min(...R.map(z => z.x0)), x1: Math.max(...R.map(z => z.x1)), y0: Math.min(...R.map(z => z.y0)), y1: Math.max(...R.map(z => z.y1)) }; const naik = q.y1 > 418 && q.y1 < 457 && q.x1 > 448 && q.x1 <= 518 /* hanya tersentuh lajur butang: naikkan sedikit, jangan tolak ke tepi */, kanan = q.y1 > 418 && !naik ? 448 : 518, dy = naik ? 418 - q.y1 : q.y0 < 91 ? 91 - q.y0 : q.y1 > 723 ? 723 - q.y1 : 0, c4 = (q.x0 + q.x1) / 2, h = (q.x1 - q.x0) / 2, lebih = Math.max(0, c4 + h - kanan, 22 - c4 + h); if (!lebih && !dy) continue;
+        const kc2 = Math.min(1, Math.max(.74, (h - Math.max(0, lebih - 10)) / h), (kanan - 22) / 2 / h), h2 = h * kc2, dx = Math.min(0, kanan - c4 - h2) || Math.max(0, 22 - c4 + h2); if (Math.abs(dx) < 60 && Math.abs(dy) < 40) LABEL.set(k, [dx, dy, kc2]); } });
+    const nA = AYAT.at(-1) + 1; for (let n = 0; n < nA; n++) { const hal = CAP.map((k, i) => i).filter(i => AYAT[i] === n), sampel = []; for (const i of hal) for (let T = CAP[i][0].s - .1, hujung = Math.min(TOTAL, CAP[i + 1] ? CAP[i + 1][0].s - .16 : CAP[i].at(-1).e + 1, CAP[i].at(-1).e + 1.05); T < hujung; T += .3) sampel.push([i, ukurPada(T).filter(z => z.lapis !== 'lama' && nampak(z) && (z.jenis === 'muka' || z.jenis === 'benda' || tulis(z)))]);
+      const kos = y => sampel.reduce((a, [i, zs]) => { const q = kotakCap(i, y); return a + zs.reduce((s2, z) => s2 + (z.jenis === 'muka' ? 6 * Math.max(0, litup(q, z) - .04) : z.jenis === 'benda' ? (y === LTK.sari ? Math.max(0, litup(q, z) - .5) : 1.5 * Math.max(0, litup(q, z) - .08)) : tindih(q, z) ? 2 : 0), 0); }, 0) / Math.max(1, sampel.length);
+      let y = LTK.sari, v = kos(y); if (v > .1) for (let c3 = 690; c3 >= 440; c3 -= 10) { const k = kos(c3) + (LTK.sari - c3) * .002; if (k < v - .08) { v = k; y = c3; } } ARAS[n] = y; }
+    G = G0; D = D0;
+  }
+  { const m0 = performance.now(); if (W === 540 && cfg.zon !== false) susunZon(); window.__zonMs = Math.round(performance.now() - m0); }
   // ---------- semakan automatik (amaran di konsol) ----------
   BAB.forEach((b, i) => { REK = []; const T = Math.min(b.z, TOTAL) - .3; lukis(T, i); const r = REK; REK = null; const nama = b.tajuk || 'babak ' + (i + 1), pj = Math.min(b.z, TOTAL) - b.a;
     const ada = r.filter(x => x.jenis === 'teks' && x.hilang > T - b.a);
@@ -265,7 +311,7 @@ window.PAPAN = async (cfg) => {
     if (ada.length > 6) beri(`[${nama}] ${ada.length} tulisan; kurangkan`);
     let l = 0; for (const x of [...new Set(r.map(x => x.pada))].sort((a, z) => a - z).concat(pj)) { if (x - l > 2.6) beri(`[${nama}] tiada benda baharu ${l.toFixed(1)}–${x.toFixed(1)} s`); l = Math.max(l, x); } });
   if (DRAF.length) document.title = 'DRAF (masa anggaran) · ' + document.title;
-  window.ZOMEO = { TOTAL, START, ORDER, seek, BAB, KATA, DRAF, amaran };
+  window.ZOMEO = { TOTAL, START, ORDER, seek, zon, ARAS, BAB, KATA, DRAF, amaran };
   window.ZOMEO_THUMB = () => { const b = BAB[cfg.thumb?.babak ?? 0], T = cfg.thumb?.masa ?? Math.min(b.z, TOTAL) - .3; for (const k of ['tajuk', 'sub']) if (cfg.thumb?.[k]) b[k] = cfg.thumb[k]; lukis(T); jenama(); };
   seek(+(Q.get('t') || 0)); window.__ready = true; if (THUMB) window.__thumb = true;
   // ---------- pemain preview ----------

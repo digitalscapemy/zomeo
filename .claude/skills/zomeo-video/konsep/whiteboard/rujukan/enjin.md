@@ -49,14 +49,14 @@ Keadaan peta di akhir babak mesti sama dengan awal babak seterusnya (paras, warn
 ## Zon
 | y | Isi |
 |---|---|
-| 70–100 | watermark channel, atas kanan (enjin; tukar dengan `jenama:`) |
-| 120–215 | tajuk (172) + sub (210) |
+| 90–112 | watermark channel, atas kanan (enjin; tukar dengan `jenama:`) |
+| 118–212 | tajuk (168) + sub (206) |
 | 235–315 | peta kecil |
 | 330–605 | gambar babak (tanpa peta kecil: dari 235) |
-| 665–730 | caption (dilukis enjin) |
-| 760+ | kosong, tempat butang TikTok/Reels |
+| 640–707 | caption dua baris (dilukis enjin; baris terakhir 700) |
+| 725+ | kosong, ditutup nama channel dan description aplikasi |
 
-x 40–500.
+x 40–500; di bawah y 420 label tidak melepasi x 450 (lajur butang).
 
 ## Amaran `SEMAK:`
 Konsol (dan output `still.mjs`) melaporkan: sauh tiada, Scribe berbeza daripada skrip, teks keluar tepi / bertindih / terlalu kecil / masuk zon caption, terlalu banyak tulisan, tiada benda baharu > 2.6 s. Yang terakhir hanya mengira `pada`; jika ada gerakan berterusan (paras air, syiling jatuh), ia boleh diabaikan selepas dilihat sendiri.

@@ -283,6 +283,7 @@ window.SKETSA = async (cfg) => {
     const f = {}; for (const p in f1) f[p] = p === 'bul' ? f1[p] : camp(f0[p], f1[p], k);
     const ck = bibir(nm, t), jerit = f.buka > .85 && !ck ? 1 : 0, kulit = w.kulit || '#FFFFFF', r = 70, reg = 1 + .1 * jerit * k, gx = ISY[nm] ? pada(ISY[nm].pandang, t)[0].v : 0;
     if (jerit) g.translate(Math.sin(t * 61) * 1.6, Math.cos(t * 53) * 1.3);
+    if (MUKA) { const m = g.getTransform(); MUKA.push({ nm, x: m.e, y: m.f, r: r * Math.hypot(m.a, m.b) }); }
     const kep = () => { g.beginPath(); g.ellipse(0, (reg - 1) * r * .6, r, r * reg, 0, 0, 7); };
     if (!w.imej) { kep(); g.fillStyle = kulit; g.fill(); g.save(); g.clip(); g.fillStyle = 'rgba(20,24,40,.13)'; g.beginPath(); g.ellipse(0, 0, 90, 90, 0, 0, 7); g.ellipse(17, -7, r + 4, (r + 5) * reg, 0, 0, 7); g.fill('evenodd'); g.restore(); kep(); g.strokeStyle = HIT; g.lineWidth = 5; g.stroke(); }
     // mata + kening
@@ -447,7 +448,9 @@ window.SKETSA = async (cfg) => {
     g.restore();
   }
   // ---------- semakan rig (semak-rig.mjs): jejak sendi setiap frame + siluet watak ----------
-  let JEJAK = null, TANPA_JATUH = false;
+  let JEJAK = null, TANPA_JATUH = false, MUKA = null, KOTAK = null;
+  // muka dan kotak teks pada skrin (unit 540x960) pada saat t, untuk semak-teks.mjs
+  const zon = t => { MUKA = []; KOTAK = []; lukis(t); const o = { muka: MUKA.map(m => ({ ...m, x: m.x / S, y: m.y / S, r: m.r / S })), teks: KOTAK }; MUKA = KOTAK = null; return o; };
   const rangka = t => { JEJAK = []; const c = document.createElement('canvas'), g0 = g; c.width = c.height = 4; g = c.getContext('2d'); for (const nm of Object.keys(cfg.watak)) watak(nm, t); g = g0; const j = JEJAK; JEJAK = null; return { jejak: j, kamera: kamera(t), tempat: pada(TPT, t)[0].v, pose: Object.fromEntries(Object.entries(ISY).map(([k, q]) => [k, pada(q.nampak, t)[0].v && !cfg.watak[k].imej ? pada(q.pose, t)[0].v : null])) }; };
   const siluet = (nm, t) => { const c = document.createElement('canvas'), g0 = g, w = 640, h = 760, { x, y } = kedudukan(nm, t), s = ISY[nm].s; c.width = w; c.height = h; g = c.getContext('2d', { willReadFrequently: true }); g.translate(w / 2, h - 90); g.scale(1 / s, 1 / s); g.translate(-x, -y); TANPA_JATUH = true; watak(nm, t); TANPA_JATUH = false; g = g0;
     const a = c.getContext('2d').getImageData(0, 0, w, h).data, L = new Uint8Array(w * h), out = []; for (let i = 0; i < w * h; i++) if (a[i * 4 + 3] > 150 && !L[i]) { let n = 0, x0 = w, x1 = 0, y0 = h, y1 = 0; const st = [i]; L[i] = 1; while (st.length) { const k = st.pop(), u = k % w, v = (k / w) | 0; n++; x0 = Math.min(x0, u); x1 = Math.max(x1, u); y0 = Math.min(y0, v); y1 = Math.max(y1, v); for (const m of [u ? k - 1 : -1, u < w - 1 ? k + 1 : -1, k - w, k + w]) if (m >= 0 && m < w * h && !L[m] && a[m * 4 + 3] > 150) { L[m] = 1; st.push(m); } } if (n > 260) out.push({ n, kotak: [x0 - w / 2, y0 - h + 90, x1 - w / 2, y1 - h + 90] }); } return out; };
@@ -468,19 +471,25 @@ window.SKETSA = async (cfg) => {
   }
   function lukisB(b, t) { const im = GAMBAR[b.gambar]; if (!im || t < (b.dari ?? -1) || t > (b.hingga ?? 1e9) || (b.lebar && kamera(t).z > 1.15)) return; const w = b.w || 100, h = w * im.height / im.width; const gy = b.goyang || 0; g.drawImage(im, b.x - w / 2 + gy * Math.sin(t * 3.1), b.y - h + gy * .7 * Math.sin(t * 5.3 + 1), w, h); }   // goyang: benda terbang
   // ---------- teks bergaris (tiada kotak) ----------
-  const teks = (s, x, y, z, isi, garisan = HIT, br = 900) => { g.font = `${br} ${z}px Sketsa`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.lineJoin = 'round'; g.strokeStyle = garisan; g.lineWidth = z * .24; g.strokeText(s, x, y); g.fillStyle = isi; g.fillText(s, x, y); };
+  const teks = (s, x, y, z, isi, garisan = HIT, br = 900) => { g.font = `${br} ${z}px Sketsa`; g.textAlign = 'center'; g.textBaseline = 'alphabetic'; if (KOTAK) { const w = g.measureText(s).width / 2, m = g.getTransform(), k = m.a / S; KOTAK.push({ s, x0: m.e / S + (x - w) * k, x1: m.e / S + (x + w) * k, y0: m.f / S + (y - z * .74) * k, y1: m.f / S + (y + z * .22) * k }); } g.lineJoin = 'round'; g.strokeStyle = garisan; g.lineWidth = z * .24; g.strokeText(s, x, y); g.fillStyle = isi; g.fillText(s, x, y); };
   // tanda channel di atas kanan, sepanjang video (cfg.tanda = '' untuk tiada)
   // nama channel: cfg menang; jika tiada, baca jenama.json di akar repo (fail PC pengguna). '' = memang tiada jenama
   const channelKonsep = slug => { let v; try { const x = new XMLHttpRequest(); x.open('GET', '/jenama.json', false); x.send(); if (x.status === 200) v = JSON.parse(x.responseText)[slug]; } catch { } if (typeof v !== 'string') console.warn(`tiada nama channel untuk "${slug}": isi jenama.json (SKILL.md bahagian 0)`); return typeof v === 'string' ? v : ''; };
   const CHANNEL = cfg.tanda ?? channelKonsep('sketsa-lidi');
-  const tanda = () => { const s = CHANNEL; if (!s) return; g.save(); g.globalAlpha = .85; g.font = '900 24px Sketsa'; teks(s, 518 - g.measureText(s).width / 2, 58, 24, '#FFFFFF'); g.restore(); };
+  const tanda = () => { const s = CHANNEL; if (!s) return; g.save(); g.globalAlpha = .85; g.font = '900 24px Sketsa'; teks(s, 510 - g.measureText(s).width / 2, TND, 24, '#FFFFFF'); g.restore(); };
+  // zon selamat satu video untuk Shorts + Reels + TikTok (1080x1920, post biasa): ±470 px bawah = nama channel + description, ±180 px kanan = butang, ±200 px atas = bar aplikasi
+  const KAP = { bawah: 700, lebar: 344 }, TJ = 164, TND = 108;   // unit 540x960: garis dasar caption terakhir, lebar caption, garis dasar tajuk dan tanda
   const TAJUK = (cfg.tajuk || '').split('\n');
   const CAP = []; for (const b of BARIS) { let kini = []; b.kata.forEach((x, i) => { kini.push(x); const n = b.kata.slice(i + 1).findIndex(q => /[.?!]$/.test(q.w)) + 1; if (i === b.kata.length - 1 || /[.?!]$/.test(x.w) || (/,$/.test(x.w) && kini.length >= 2 && n >= 2) || (kini.length >= 5 && n >= 2)) { CAP.push(kini); kini = []; } }); }
+  // aras teks yang tidak menutup muka: cuba setiap calon (garis dasar baris pertama), sekali sahaja setiap teks supaya tidak melompat
+  const mukaPada = t => { const c = document.createElement('canvas'), g0 = g, M0 = MUKA, K0 = KOTAK; c.width = c.height = 4; g = c.getContext('2d'); g.setTransform(S, 0, 0, S, 0, 0); MUKA = []; KOTAK = null; latar(t); const o = MUKA.map(m => ({ x: m.x / S, y: m.y / S, r: m.r / S })); g = g0; MUKA = M0; KOTAK = K0; return o; };
+  const ARAS = new Map(), aras = (kunci, saat, calon, tinggi, separuh, z) => { if (!ARAS.has(kunci)) { const M = saat.flatMap(mukaPada), kos = y => M.reduce((a, m) => { const dx = Math.max(270 - separuh - m.x, 0, m.x - 270 - separuh), dy = Math.max(y - z * .8 - m.y, 0, m.y - (y + tinggi + z * .25)); return a + Math.max(0, m.r * .85 - Math.hypot(dx, dy)); }, 0); let b = calon[0], kb = kos(b); for (const y of calon) { if (kb < 1) break; const k = kos(y); if (k < kb - 1) { b = y; kb = k; } } ARAS.set(kunci, b); } return ARAS.get(kunci); };
   function kapsyen(t) {
     const i = CAP.findLastIndex(c => c[0].s - .05 <= t); if (i < 0) return; const c = CAP[i], hab = Math.min(c.at(-1).e + .35, CAP[i + 1]?.[0].s - .05 || 1e9); if (t > hab) return;
-    const z = 33, sp = 9; g.font = `800 ${z}px Sketsa`; const lb = c.map(x => g.measureText(x.w).width), jum = lb.reduce((a, b) => a + b + sp, -sp), brs = [[]]; let l = 0; let had = 460; if (jum > 460) { const L2 = lb.slice(0, -1).map((_, j) => Math.max(lb.slice(0, j + 1).reduce((a, b) => a + b + sp, -sp), lb.slice(j + 1).reduce((a, b) => a + b + sp, -sp))); had = Math.min(...L2) + 1; }   // pecah dua baris seimbang
+    const z = 33, sp = 9; g.font = `800 ${z}px Sketsa`; const lb = c.map(x => g.measureText(x.w).width), jum = lb.reduce((a, b) => a + b + sp, -sp), brs = [[]]; let l = 0; let had = KAP.lebar;
+    if (jum > had) { const pecah = m => { let n = 1, x = 0; lb.forEach(v => { if (x && x + v > m) { n++; x = 0; } x += v + sp; }); return n; }, n = pecah(had); for (let m = Math.max(...lb); m < had; m += 4) if (pecah(m) <= n) { had = m; break; } }   // bilangan baris paling sedikit, panjang seimbang
     c.forEach((x, j) => { if (l + lb[j] > had && brs.at(-1).length) { brs.push([]); l = 0; } brs.at(-1).push(j); l += lb[j] + sp; });
-    const kn = c.findLastIndex(x => x.s - .03 <= t), y0 = 812 - (brs.length - 1) * 20;
+    const kn = c.findLastIndex(x => x.s - .03 <= t), tg = (brs.length - 1) * 42, mula = c[0].s, akhir = Math.min(hab, TAMAT) - .02, atasTeks = TJ + TAJUK.length * 50 + 6, y0 = aras('cap' + i, [0, .2, .4, .6, .8, 1].map(k => mula + (akhir - mula) * k), [700, 680, 660, 620, 580, 540, 500, 460, 420, 380, 340, 300, 260, atasTeks, 716].map(y => y - (y > 400 ? tg : 0)).filter(y => y >= atasTeks), tg, Math.max(...brs.map(b => b.reduce((a, j) => a + lb[j] + sp, -sp))) / 2, z);
     brs.forEach((br, r) => { let x = 270 - br.reduce((a, j) => a + lb[j] + sp, -sp) / 2; for (const j of br) { const on = j === kn; teks(c[j].w, x + lb[j] / 2, y0 + r * 42, on ? z * 1.05 : z, on ? cfg.watak[c[j].siapa].warna || '#FFD83A' : '#FFFFFF', HIT, 800); x += lb[j] + sp; } });
   }
   // ---------- penonton: reaksi ketawa milik sendiri (bukan klip orang sebenar) ----------
@@ -495,15 +504,17 @@ window.SKETSA = async (cfg) => {
     bentuk('M-10,884 L550,884 L550,970 L-10,970 Z', '#7A4E32', 5); garis([[0, 902], [540, 902]], 4, '#99653F');
     g.save(); g.translate(262, 960 + gg * 3); g.scale(z, z); g.rotate(-.07 + Math.sin(u * 3.4) * .1); g.translate(0, 176);
     for (const i of [0, 1]) lukisLengan(PEN, i, sendi(i ? 104 : -104, -226 - (i ? hentak : 1 - hentak) * 46, i), 'r'); g.restore();
-    if (cfg.reaksi?.teks !== '') { const k = anjal((u - .35) / .25); if (u > .35) { g.save(); g.translate(270, 118); g.scale(k, k); const f = cfg.reaksi?.teks || `Follow ${CHANNEL || 'kami'}`; g.font = '900 58px Sketsa'; teks(f, 0, 0, Math.min(58, 58 * 510 / g.measureText(f).width), '#FFFFFF'); teks(cfg.reaksi?.teks2 || 'untuk sketsa seterusnya', 0, 44, 30, '#FFD83A'); g.restore(); } }
+    if (cfg.reaksi?.teks !== '') { const k = anjal((u - .35) / .25); if (u > .35) { g.save(); g.translate(270, 172); g.scale(k, k); const f = cfg.reaksi?.teks || `Follow ${CHANNEL || 'kami'}`; g.font = '900 58px Sketsa'; teks(f, 0, 0, Math.min(54, 58 * 440 / g.measureText(f).width), '#FFFFFF'); teks(cfg.reaksi?.teks2 || 'untuk sketsa seterusnya', 0, 44, 30, '#FFD83A'); g.restore(); } }
   }
+  const latar = t => { const tp = pada(TPT, t)[0], dt = t - tp.t;
+    if (tp.t > 0 && dt < .4 && !(TEMPAT[tp.v].potong && !tp.kad)) { const k = dua(dt / .4); g.save(); g.translate(-W * k, 0); g.beginPath(); g.rect(0, 0, W, H); g.clip(); dunia(tp.t - .001); g.restore(); g.save(); g.translate(W * (1 - k), 0); g.beginPath(); g.rect(0, 0, W, H); g.clip(); dunia(t); g.restore(); } else dunia(t); };
   function lukis(t) {
     g = G; g.setTransform(S, 0, 0, S, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, W, H);
     if (t >= TAMAT && REAKSI) { penonton(t); return tanda(); }
     const [tp, , dt] = pada(TPT, t);
-    if (tp.t > 0 && dt < .4 && !(TEMPAT[tp.v].potong && !tp.kad)) { const k = dua(dt / .4); g.save(); g.translate(-W * k, 0); g.beginPath(); g.rect(0, 0, W, H); g.clip(); dunia(tp.t - .001); g.restore(); g.save(); g.translate(W * (1 - k), 0); g.beginPath(); g.rect(0, 0, W, H); g.clip(); dunia(t); g.restore(); } else dunia(t);
-    if (tp.kad && dt < 1.3) tp.kad.split('\n').forEach((s, i) => teks(s, 270, 228 + i * 54, 50 * anjal(dt / .3), '#FFFFFF'));   // kad boleh dua baris
-    if (cfg.tajuk) TAJUK.forEach((s, i) => { g.font = '900 46px Sketsa'; const z = Math.min(46, 46 * 460 / Math.max(460, g.measureText(s).width)); teks(s, 270, 112 + i * 50, z, cfg.warnaTajuk || '#FFE14A'); });
+    latar(t);
+    if (tp.kad && dt < 1.3) { const K = tp.kad.split('\n'), y1 = TJ + TAJUK.length * 50 + 16; g.font = '900 50px Sketsa'; const zk = Math.min(50, 50 * 356 / Math.max(...K.map(s => g.measureText(s).width))), sh = Math.max(...K.map(s => g.measureText(s).width)) * zk / 100, y = aras('kad' + tp.t, [.1, .2, .3, .4, .8, 1.28].map(d => tp.t + d), [y1, y1 + 50, 560, 530, 500, 590, 470, 440, 410, 380], (K.length - 1) * 54, sh, 50); K.forEach((s, i) => teks(s, 270, y + i * 54, zk * anjal(dt / .3), '#FFFFFF')); }   // kad boleh dua baris
+    if (cfg.tajuk) TAJUK.forEach((s, i) => { g.font = '900 46px Sketsa'; const z = Math.min(46, 46 * 460 / Math.max(460, g.measureText(s).width)); teks(s, 270, TJ + i * 50, z, cfg.warnaTajuk || '#FFE14A'); });
     kapsyen(t); tanda();
   }
   // ---------- bunyi: fail assets/vo/<nama>.mp3; pada = saat, 'reaksi', atau 'cN' / 'cN+0.3' ----------
@@ -513,7 +524,7 @@ window.SKETSA = async (cfg) => {
     if (o.v !== 'riba') [0, 1].forEach(i => { const k = sendi(a[i * 3], a[i * 3 + 1], i).silap; if (k > 9) beri(`BADAN ${nm}: tangan ${i ? 'kanan' : 'kiri'} [${a[i * 3]}, ${a[i * 3 + 1]}] tidak boleh dicapai (lebih ${k.toFixed(0)} unit)`); }); }
   for (const [nm, q] of Object.entries(ISY)) { kedudukan(nm, TOTAL); for (const x of q.tempat) if (x.J && x.J.langkah > KAKI.langkah[1]) beri(`BADAN ${nm}: berjalan terlalu laju pada ${x.t.toFixed(1)} s (langkah ${x.J.langkah.toFixed(0)} unit); panjangkan lama`); }
   { const ps = Object.values(ISY).map(q => q.pose[0].v); if (ps.length > 1 && ps[0] === 'bersila' && ps.every(v => v === 'bersila')) beri('BADAN: semua watak bersila; pilih posisi ikut situasi'); }
-  window.ZOMEO = { rangka, siluet, WATAK: Object.keys(cfg.watak), TOTAL, START, ORDER, seek: t => lukis(jepit(t, 0, TOTAL - .001)), BARIS, KATA, DRAF, TAMAT, amaran, RUPA: Object.keys(RUPA), TANGAN: Object.keys(TANGAN), RAMBUT: Object.keys(RAMBUT) };
+  window.ZOMEO = { rangka, siluet, zon, WATAK: Object.keys(cfg.watak), TOTAL, START, ORDER, seek: t => lukis(jepit(t, 0, TOTAL - .001)), BARIS, KATA, DRAF, TAMAT, amaran, RUPA: Object.keys(RUPA), TANGAN: Object.keys(TANGAN), RAMBUT: Object.keys(RAMBUT) };
   window.ZOMEO_TANDA = () => { g = G; g.setTransform(S, 0, 0, S, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, W, H); tanda(); };   // tanda sahaja, latar lutsinar
   // poster (thumbnail): zoom + kedudukan sahaja. Orang dan tempat ikut saat `thumb` (kejutan tidak bocor), muka ikut reaksi akhir.
   // cfg.poster boleh menimpa: { hero, gaya: 'rapat' | 'depan' | 'zoom', watak: { nama: { rupa, tangan, … } }, susun, tajuk: [..], tajukY, besar, t }

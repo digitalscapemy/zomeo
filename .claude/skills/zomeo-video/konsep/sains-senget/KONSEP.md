@@ -66,8 +66,17 @@ Folder: `videos/<slug-channel>/NN-<slug>/{vo.md, skrip.json, adegan.py, vo/, bun
 - **Terangkan dengan benda, bukan tulisan:** rangka dawai diisi, keratan, penimbang, lapisan bertukar warna. Maksimum **satu** label (nombor) setiap video.
 - **Sorotan:** benda bertukar warna 0.5 s tepat pada namanya (`sorot`).
 - **Logo channel** (`logo`) dicetak pada benda dalam scene, 2–4 kali sevideo, kecil, tidak pada saat kejutan. Huruf terakhir kuning dan tersenget.
-- **Tera air channel** di atas kanan setiap video, dari frame pertama sampai akhir. `buat.py` menambahnya sendiri semasa `gabung`; kosongkan sudut itu (x > 780, y 130–240 pada 1080x1920) daripada label dan muka.
-- **Caption:** 1–3 perkataan, putih bergaris hitam, 75% tinggi. Hanya perkataan kejutan merah dan besar.
+- **Tera air channel** di atas kanan setiap video, dari frame pertama sampai akhir. `buat.py` menambahnya sendiri semasa `gabung`; kosongkan sudut itu (x > 780, y 170–260 pada 1080x1920) daripada label dan muka.
+- **Caption:** 1–3 perkataan, putih bergaris hitam, baris terakhir pada y 1400. Hanya perkataan kejutan merah dan besar.
+
+## Zon selamat: satu fail untuk Shorts, Reels dan TikTok
+Aplikasi menutup bahagian atas, bawah dan lajur kanan video. Jangan buat versi berasingan. Piksel pada 1080x1920:
+- **Semua teks** antara y 180 dan 1450, x 40 dan 1040. Di bawah y 840, jangan melepasi x 900 (butang like, komen, share).
+- **Caption:** di tengah, baris terakhir y ±1400, lebar maksimum 690; baris tambahan naik ke atas. Jika menutup muka, tulisan atau objek tumpuan, enjin memilih aras kosong terdekat dan mengekalkannya sepanjang ayat itu. Paksa sendiri: `"aras": {"c3": 1180}` dalam `skrip.json`.
+- **Tera air:** kanan atas, y 216, tepi kanan x 1020. **Tajuk thumbnail:** baris pertama y 328; mengecil sendiri jika terlalu lebar.
+- **Tulisan 3D dalam scene** (label, nombor, papan tanda, tag harga) ikut zon yang sama sepanjang syot, termasuk semasa kamera mara. Pada dinding, letak papan tanda rendah: ia naik keluar bingkai apabila kamera mendekat.
+- Hiasan tercetak yang bukan untuk dibaca (nombor kalendar, surat berterbangan): `teks(..., cetak=True)`; semakan melangkaunya, begitu juga `logo`. Jangan guna `cetak` untuk melepaskan label yang penonton perlu baca.
+- Angka dan kedudukan ini hanya dalam `enjin/zon.py`. Semak: `buat.py <folder> zon` (Blender mengukur muka, tulisan 3D dan objek tumpuan setiap 4 frame, tiada render). Tulisan yang melintas tepi zon selama 0.5 s atau kurang diterima. Tulisan dalam gambar PNG tidak diukur: semak sendiri.
 
 ## Kamera dan gerak
 - Kamera **tidak pernah berhenti**: meluncur laju (0.3–0.5 s) ke benda yang disebut, kemudian hanyut perlahan (`LAJU`).
@@ -84,6 +93,7 @@ Folder: `videos/<slug-channel>/NN-<slug>/{vo.md, skrip.json, adegan.py, vo/, bun
 ## Semak dan render
 ```bash
 python <konsep>/enjin/buat.py videos/<slug-channel>/<folder> still 0.5,2,4 --skala 60     # dari dekat: tangan, sentuhan, logo
+python <konsep>/enjin/buat.py videos/<slug-channel>/<folder> zon                          # zon selamat + teks menutup muka; mesti LULUS
 python <konsep>/enjin/buat.py videos/<slug-channel>/<folder> render --nama draf.mp4 --skala 50 --sampel 24
 python <konsep>/enjin/buat.py videos/<slug-channel>/<folder> helaian                      # setiap 0.25 s
 python <konsep>/enjin/buat.py videos/<slug-channel>/<folder> render --nama NN-Tajuk.mp4   # akhir: 1080x1920, 24 fps
@@ -95,5 +105,5 @@ Senarai semak:
 - [ ] Tutup dua ayat terakhir: adakah selebihnya video sains yang elok?
 - [ ] Tangan, kaki dan benda bersentuhan, tidak menembusi atau terapung?
 - [ ] Tepi bingkai tidak membocorkan kejutan?
-- [ ] Benda penting tidak di bawah caption (y 70–80%)?
+- [ ] `buat.py zon` LULUS, dan benda penting tidak di bawah caption (y 68–76%)?
 - [ ] `social.md` LENGKAP, tajuk tidak membocorkan.
