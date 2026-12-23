@@ -19,5 +19,18 @@ Aliran sendiri; tidak bercampur dengan Whiteboard. Fakta bersumber, bahasa dan k
 - Tulisan dalam gambar ≤ 3 setiap babak (selain tajuk). Gambar mesti difahami tanpa bunyi.
 - Watak memegang benda pada tangan sebenar (`p.orang` pulangkan kedudukan tangan); benda berdiri atas tanah; tiada yang terapung tanpa sebab.
 
+## Zon selamat: satu fail untuk YouTube Shorts, Reels dan TikTok
+Jangan buat versi berasingan. Semua ukuran pada 1080x1920 (enjin memakai separuhnya, 540x960).
+- Semua teks antara y 180 dan 1450, x 40 dan 1040. Di bawah y 840, teks tidak melepasi x 900 (lajur butang).
+- Watermark channel: kanan atas, garis dasar y ±224, tepi kanan x 1020, dari frame pertama hingga akhir. Tajuk: garis dasar pertama y ±336, dikecilkan jika lebar.
+- Sari kata: tengah, baris terakhir y 1400, lebar maksimum 690, paling banyak dua baris; baris tambahan naik ke atas. Ayat panjang disambung pada halaman seterusnya.
+- Label, nombor, tag harga dan "Follow" ikut zon yang sama. Teks tidak menutup muka atau objek utama.
+
+Enjin menyusunnya sendiri (`susunZon()`): kamera setiap babak dialih atau dikecilkan sedikit supaya label masuk zon **bersama** objeknya, kemudian baki kecil label dibetulkan dengan alihan tetap, dan sari kata naik satu ayat penuh jika masih menutup muka. Matikan bagi satu babak dengan `zon: false`. Letak gambar penting di x 60–880 dan y 440–1260 supaya enjin tidak perlu mengalih jauh.
+
+Wajib sebelum render, setiap video mesti **lulus**:
+`node .claude/skills/zomeo-video/konsep/ilustrasi-warna/skrip/semak-teks.mjs videos/<folder> …`
+Kemudian tengok sendiri dengan kawasan aplikasi ditanda merah: `skrip/lembar.mjs <keluaran> videos/<folder> --ui` (dalam `konsep/ilustrasi-warna/`). Semakan mengukur teks, muka dan `p.benda`; bentuk bebas perlu dilihat dengan mata.
+
 ## Alat
-`rujukan/enjin.md` (semua fungsi), `rujukan/palet.js`, `skrip/lembar.mjs` (helaian frame, amaran, thumbnail), `skrip/siap.mjs` (vo.md, storyboard.md, social.md daripada `data.json`).
+`rujukan/enjin.md` (semua fungsi), `rujukan/palet.js`, `skrip/lembar.mjs` (helaian frame, amaran, thumbnail), `skrip/semak-teks.mjs` (zon selamat), `skrip/siap.mjs` (vo.md, storyboard.md, social.md daripada `data.json`).

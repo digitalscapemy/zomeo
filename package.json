@@ -8,6 +8,11 @@
     "semak:skill": "node tools/semak_skill.mjs",
     "preview": "node tools/serve.mjs"
   },
-  "engines": { "node": ">=20" },
-  "dependencies": { "puppeteer-core": "24.43.1" }
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "puppeteer-core": "24.43.1",
+    "three": "0.170.0"
+  }
 }
