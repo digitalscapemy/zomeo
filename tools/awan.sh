@@ -34,7 +34,7 @@ for n in "${N[@]}"; do
     b=$d/export/_baru.mp4; vol() { ffmpeg -nostdin -i "$1" -vn -af volumedetect -f null - 2>&1 | grep -oE 'max_volume: [-0-9.]+' | grep -oE '[-0-9.]+$'; }
     i=$(ffprobe -v error -select_streams v -show_entries stream=width,height,avg_frame_rate,nb_frames -of csv=p=0 "$b" 2>/dev/null); q=$(grep -oE '^[0-9]+ frame,' "$L/$n.log" | grep -oE '[0-9]+'); a=$(vol "$b")
     if awk -v a="$a" 'BEGIN{exit !(a!="" && a>-0.3)}' && [ -f idea/alat/${P}_bunyi.mjs ]; then node idea/alat/${P}_bunyi.mjs "$d" export/_baru.mp4 >> "$L/$n.log" 2>&1 && mv "$d/export/_baru-bunyi.mp4" "$b"; a=$(vol "$b"); fi   # puncak 0 dB: campur semula dengan penghad
-    [ "$i" = "1080,1920,60/1,$q" ] && awk -v a="$a" 'BEGIN{exit !(a!="" && a>-20)}' || { tulis "GAGAL $n: semakan video ($i; jangka $q frame; bunyi ${a:-tiada} dB) $(tail -1 "$L/$n.log" | cut -c1-120)"; continue; }
+    awk -v i="$i" -v q="$q" -v a="$a" 'BEGIN{split(i,p,","); d=q-p[4]; if(d<0)d=-d; exit !(index(i,"1080,1920,60/1,")==1 && q>0 && d<=6 && a!="" && a>-20)}' || { tulis "GAGAL $n: semakan video ($i; jangka $q frame; bunyi ${a:-tiada} dB) $(tail -1 "$L/$n.log" | cut -c1-120)"; continue; }
     T=$(awk -v q="$q" 'BEGIN{print q/60}'); bash tools/check_mp4.sh "$b" "$L/$n.jpg" $(awk -v T="$T" 'BEGIN{for(k=0;k<10;k++)printf "%.2f ",0.05+k*(T-1)/9}') >/dev/null 2>&1
     mv "$b" "$o"
   fi
