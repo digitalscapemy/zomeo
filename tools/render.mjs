@@ -73,7 +73,7 @@ async function renderFrames(P, sf, nf, out, wav, tag = '') {
     const t = FROM + (sf + i) / FPS; let buf;
     // toDataURL, bukan toBlob: toBlob menunggu masa lapang pelayar dan boleh tersangkut ~1 s setiap frame
     if (P.kanvas) buf = Buffer.from(await P.page.evaluate(t => { ZOMEO.seek(t); const u = document.querySelector('#frame > canvas').toDataURL('image/jpeg', .98); return u.slice(u.indexOf(',') + 1); }, t), 'base64');
-    else { await P.page.evaluate(x => ZOMEO.seek(x), t); buf = await P.page.screenshot({ type: 'png', clip: P.box }); }
+    else { await P.page.evaluate(x => ZOMEO.seek(x), t); buf = await P.page.screenshot({ type: 'png', clip: P.box, captureBeyondViewport: false, optimizeForSpeed: true }); }
     if (!ff.stdin.write(buf)) await new Promise(r => ff.stdin.once('drain', r));
     if (i % FPS === 0 || i === nf - 1) {
       const s = (Date.now() - t0) / 1000;

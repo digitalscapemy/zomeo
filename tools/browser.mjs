@@ -20,8 +20,12 @@ const PATHS = {
 }[process.platform] || [];
 export const CANDS = [process.env.ZOMEO_BROWSER, ...PATHS].filter(p => p && fs.existsSync(p));
 
-// Linux tanpa kad grafik (cth. Claude Code di cloud): WebGL guna perisian (swiftshader).
-const ANGLE = process.env.ZOMEO_ANGLE || { win32: 'd3d11', darwin: 'metal' }[process.platform] || (fs.existsSync('/dev/dri') ? undefined : 'swiftshader');
+// Linux tanpa kad grafik (cth. Claude Code di cloud): WebGL guna perisian. Mesa llvmpipe ±3x lebih laju daripada swiftshader
+// (apt-get install -y libgl1-mesa-dri libegl1 libgles2); swiftshader jika Mesa tiada.
+const TANPA_GPU = process.platform === 'linux' && !fs.existsSync('/dev/dri');
+const MESA = TANPA_GPU && ['x86_64', 'aarch64'].some(a => fs.existsSync(`/usr/lib/${a}-linux-gnu/dri/swrast_dri.so`) && fs.existsSync(`/usr/lib/${a}-linux-gnu/libEGL.so.1`));
+const ANGLE = process.env.ZOMEO_ANGLE || { win32: 'd3d11', darwin: 'metal' }[process.platform] || (MESA ? 'gl-egl' : TANPA_GPU ? 'swiftshader' : undefined);
+if (MESA && ANGLE === 'gl-egl') { process.env.EGL_PLATFORM ||= 'surfaceless'; process.env.LIBGL_ALWAYS_SOFTWARE ||= '1'; }
 export const GPU_ARGS = ['--ignore-gpu-blocklist', '--enable-gpu', ...(ANGLE ? [`--use-angle=${ANGLE}`] : []),
   ...(ANGLE === 'swiftshader' ? ['--enable-unsafe-swiftshader'] : []), '--hide-scrollbars'];
 
@@ -31,10 +35,20 @@ process.on('unhandledRejection', (e) => { if (e && e.code === 'EBUSY') return; t
 const CDN = /^https:\/\/cdn\.jsdelivr\.net\/npm\/three@([\d.]+)\/([^?#]+)/, THREE = fileURLToPath(new URL('../node_modules/three/', import.meta.url));
 let versi; try { versi = JSON.parse(fs.readFileSync(THREE + 'package.json', 'utf8')).version; } catch {}
 function tempatan(b) {
-  if (!versi) return b;
+  if (!versi && !TANPA_GPU) return b;
   const asal = b.newPage.bind(b);
   b.newPage = async (...a) => {
-    const page = await asal(...a); await page.setRequestInterception(true);
+    const page = await asal(...a);
+    // tanpa GPU: hentikan gelung pratonton (setAnimationLoop) selepas scene sedia; dalam mod render setiap frame dilukis oleh ZOMEO.seek,
+    // dan gelung itu melukis semula frame yang sama tanpa henti (tangkapan skrin jadi ±10x lebih lambat)
+    if (TANPA_GPU) await page.evaluateOnNewDocument(() => {
+      if (!new URLSearchParams(location.search).has('render')) return;
+      const asal = window.requestAnimationFrame.bind(window); let sedia = false;
+      window.requestAnimationFrame = f => sedia ? 0 : asal(f);
+      Object.defineProperty(window, '__ready', { configurable: true, get: () => sedia, set: v => { sedia = v; } });
+    });
+    if (!versi) return page;
+    await page.setRequestInterception(true);
     page.on('request', (r) => {
       const m = CDN.exec(r.url()), f = m && m[1] === versi && path.join(THREE, m[2]);
       if (f && f.startsWith(THREE) && fs.existsSync(f)) r.respond({ status: 200, contentType: 'text/javascript', headers: { 'Access-Control-Allow-Origin': '*' }, body: fs.readFileSync(f) });
