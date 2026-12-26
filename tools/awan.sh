@@ -40,6 +40,8 @@ for n in "${N[@]}"; do
   fi
   m=$(( ($(date +%s)-s)/60 )); u=$o
   [ "$(stat -c %s "$o")" -gt 290000000 ] && { u=$d/export/_muat.mp4; ffmpeg -nostdin -y -loglevel error -i "$o" -c:v libx264 -preset medium -crf 21 -pix_fmt yuv420p -g 120 -c:a copy -movflags +faststart "$u"; }   # had muat naik API: 300 MB
+  g=$(ls "$d"/export/thumbnail.{png,jpg} 2>/dev/null | head -1)   # thumbnail sebenar: nama sama dengan video, supaya halaman preview memaparkannya
+  [ -n "$g" ] && ffmpeg -nostdin -y -loglevel error -i "$g" -q:v 2 "$d/export/_muka.jpg" && cf -o /dev/null -X PUT -H 'Content-Type: image/jpeg' -T "$d/export/_muka.jpg" "$API/${k%.mp4}.jpg"
   z2=$(stat -c %s "$u"); h=$(md5sum "$u" | cut -d' ' -f1); ok=
   for c in 1 2 3; do cf -o /dev/null -X PUT -H 'Content-Type: video/mp4' -T "$u" "$API/$k"; x=$(r2 "$k"); [ "$x" = "$z2 $h" ] && { ok=1; break; }; sleep 20; done
   [ -n "$ok" ] || { tulis "GAGAL $n: muat naik R2 tidak sepadan ($x; jangka $z2 $h)"; continue; }
