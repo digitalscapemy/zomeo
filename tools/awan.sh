@@ -30,9 +30,9 @@ for n in "${N[@]}"; do
   s=$(date +%s); o=$d/export/$f; A=.claude/skills/zomeo-video/konsep/toon-3d/enjin/semak-teks.mjs
   z=-; grep -q toon-3d/enjin/zon-teks "$d/scene/index.html" && { timeout 900 node $A "$d" > "$L/$n-teks.txt" 2>&1; z=$(grep -oE '^(LULUS\*?|GAGAL)' "$L/$n-teks.txt" | head -1); }
   if ! [ -s "$o" ]; then
-    for c in 1 2; do rm -rf "$d/export/_parts" "$d/export/_baru.mp4"; timeout 14400 bash tools/render_lock.sh "$d" _baru.mp4 --pecah 4 > "$L/$n.log" 2>&1 && break; rmdir tools/.renderlock 2>/dev/null; done
+    rm -f "$L/$n.log"; for c in 1 2; do rm -rf "$d/export/_parts" "$d/export/_baru.mp4"; timeout 14400 bash tools/render_lock.sh "$d" _baru.mp4 --pecah 4 >> "$L/$n.log" 2>&1 && break; pkill -f "tools/render.mjs $d --worker"; sleep 3; rmdir tools/.renderlock 2>/dev/null; done
     b=$d/export/_baru.mp4; vol() { ffmpeg -nostdin -i "$1" -vn -af volumedetect -f null - 2>&1 | grep -oE 'max_volume: [-0-9.]+' | grep -oE '[-0-9.]+$'; }
-    i=$(ffprobe -v error -select_streams v -show_entries stream=width,height,avg_frame_rate,nb_frames -of csv=p=0 "$b" 2>/dev/null); q=$(grep -oE '^[0-9]+ frame,' "$L/$n.log" | grep -oE '[0-9]+'); a=$(vol "$b")
+    i=$(ffprobe -v error -select_streams v -show_entries stream=width,height,avg_frame_rate,nb_frames -of csv=p=0 "$b" 2>/dev/null); q=$(grep -aoE '^[0-9]+ frame,' "$L/$n.log" | tail -1 | grep -oE '[0-9]+'); a=$(vol "$b")
     if awk -v a="$a" 'BEGIN{exit !(a!="" && a>-0.3)}' && [ -f idea/alat/${P}_bunyi.mjs ]; then node idea/alat/${P}_bunyi.mjs "$d" export/_baru.mp4 >> "$L/$n.log" 2>&1 && mv "$d/export/_baru-bunyi.mp4" "$b"; a=$(vol "$b"); fi   # puncak 0 dB: campur semula dengan penghad
     awk -v i="$i" -v q="$q" -v a="$a" 'BEGIN{split(i,p,","); d=q-p[4]; if(d<0)d=-d; exit !(index(i,"1080,1920,60/1,")==1 && q>0 && d<=6 && a!="" && a>-20)}' || { tulis "GAGAL $n: semakan video ($i; jangka $q frame; bunyi ${a:-tiada} dB) $(tail -1 "$L/$n.log" | cut -c1-120)"; continue; }
     T=$(awk -v q="$q" 'BEGIN{print q/60}'); bash tools/check_mp4.sh "$b" "$L/$n.jpg" $(awk -v T="$T" 'BEGIN{for(k=0;k<10;k++)printf "%.2f ",0.05+k*(T-1)/9}') >/dev/null 2>&1
@@ -45,6 +45,6 @@ for n in "${N[@]}"; do
   z2=$(stat -c %s "$u"); h=$(md5sum "$u" | cut -d' ' -f1); ok=
   for c in 1 2 3; do cf -o /dev/null -X PUT -H 'Content-Type: video/mp4' -T "$u" "$API/$k"; x=$(r2 "$k"); [ "$x" = "$z2 $h" ] && { ok=1; break; }; sleep 20; done
   [ -n "$ok" ] || { tulis "GAGAL $n: muat naik R2 tidak sepadan ($x; jangka $z2 $h)"; continue; }
-  tulis "SIAP $f $m minit, $((z2/1000000)) MB, teks $z, ralat page $(grep -ciE 'ralat page|console:' "$L/$n.log")"; rm -f "$o" "$d/export/_muat.mp4"
+  tulis "SIAP $f $m minit, $((z2/1000000)) MB, teks $z, ralat page $(grep -aciE 'ralat page|console:' "$L/$n.log")"; rm -f "$o" "$d/export/_muat.mp4"
 done
 tulis TAMAT

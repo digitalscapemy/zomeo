@@ -123,16 +123,19 @@ if (flag('worker')) {
   } else {
     await P.close();
     const dir = path.join(path.dirname(OUT), '_parts'); fs.mkdirSync(dir, { recursive: true });
-    const B = JOBS * Math.max(1, +arg('pecah', process.env.ZOMEO_PECAH || 1)), per = Math.ceil(N / B), parts = [], kerja = [];   // --pecah 3: lebih banyak bahagian daripada proses, supaya babak berat tidak meninggalkan proses menganggur
+    const B = JOBS * Math.max(1, +arg('pecah', process.env.ZOMEO_PECAH || 1)), per = Math.ceil(N / B), parts = [], kerja = [], hidup = new Set();   // --pecah 3: lebih banyak bahagian daripada proses, supaya babak berat tidak meninggalkan proses menganggur
     console.log(`${N} frame, ${B} bahagian x ~${per} frame`);
     for (let k = 0; k < B; k++) {
       const sf = k * per, nf = Math.min(per, N - sf); if (nf <= 0) break;
       const out = path.join(dir, `part${String(k).padStart(2, '0')}.mp4`); parts.push(out);
       const a = [SELF, VIDEO, '--worker', '--k', String(k + 1), '--sf', String(sf), '--nf', String(nf), '--partout', out,
         '--fps', String(FPS), '--scale', String(SCALE), '--from', String(FROM)];
-      kerja.push(() => new Promise((ok, bad) => spawn(process.execPath, a, { stdio: 'inherit' }).on('close', c => (c === 0 ? ok() : bad(new Error(`bahagian ${k + 1} gagal (${c})`))))));
+      kerja.push(() => new Promise((ok, bad) => { const ch = spawn(process.execPath, a, { stdio: 'inherit' }); hidup.add(ch); ch.on('close', c => { hidup.delete(ch); c === 0 ? ok() : bad(new Error(`bahagian ${k + 1} gagal (${c})`)); }); }));
     }
-    await Promise.all(Array.from({ length: JOBS }, async () => { for (let f; (f = kerja.shift());) await f(); }));
+    // bahagian yang gagal diulang sendiri (3 cubaan), bukan seluruh video; gagal terus = hentikan bahagian lain supaya tiada proses tertinggal
+    const cuba = async f => { for (let c = 1; ; c++) try { return await f(); } catch (e) { console.error(`${e.message}, cubaan ${c}`); if (c === 3) throw e; await new Promise(r => setTimeout(r, 5000)); } };
+    try { await Promise.all(Array.from({ length: JOBS }, async () => { for (let f; (f = kerja.shift());) await cuba(f); })); }
+    catch (e) { kerja.length = 0; for (const ch of hidup) ch.kill(); throw e; }
     const list = path.join(dir, 'list.txt');
     fs.writeFileSync(list, parts.map(p => `file '${p.replace(/\\/g, '/')}'`).join('\n'));
     const r = spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', list, '-i', wav,
