@@ -4,6 +4,7 @@
 //   node tools/render_semua.mjs videos/<kategori> --senarai       (senarai sahaja, tiada render)
 //
 // Pilihan: --nama ZON  --jobs 6  --hanya 142,150  --seconds 3 (ujian pendek; nama fail bertanda UJIAN)
+// Video dalam videos/<kategori>/sudah-terbit.md (baris jadual berstatus TERBIT) dilangkau: dipadankan ikut nombor, atau awal tajuk dalam social.md.
 // Boleh dihentikan (Ctrl+C) dan dijalankan semula: video yang sudah siap dilangkau.
 // Berkongsi kunci tools/.renderlock dengan render_lock.sh, jadi hanya satu render berjalan pada satu masa.
 import fs from 'node:fs';
@@ -19,13 +20,31 @@ const DIR = path.resolve(ROOT, KAT), SAAT = arg('seconds'), JOBS = arg('jobs', p
 const NAMA = arg('nama', 'ZON') + (SAAT ? '-UJIAN' : ''), HANYA = arg('hanya')?.split(',').map(s => s.trim());
 const KUNCI = path.join(ROOT, 'tools/.renderlock'), tidur = ms => new Promise(r => setTimeout(r, ms));
 
-const senarai = fs.readdirSync(DIR).filter(d => /^\d+-/.test(d) && fs.existsSync(path.join(DIR, d, 'scene/index.html')))
+const semua = fs.readdirSync(DIR).filter(d => /^\d+-/.test(d) && fs.existsSync(path.join(DIR, d, 'scene/index.html')))
   .filter(d => !HANYA || HANYA.includes(d.split('-')[0]))
   .sort((a, b) => parseInt(a) - parseInt(b))
   .map(d => {
     const tajuk = d.split('-').map((x, i) => (i && x ? x[0].toUpperCase() + x.slice(1) : x)).join('-'), ex = path.join(DIR, d, 'export');
     return { d, asal: path.join(ex, `${tajuk}-60fps.mp4`), baru: path.join(ex, `${tajuk}-${NAMA}-60fps.mp4`), kerja: path.join(ex, '_render-semua.mp4') };
   });
+
+// ---------- langkau video yang sudah terbit ----------
+const kemas = s => s.toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+const TERBIT = path.join(DIR, 'sudah-terbit.md'), langkau = new Set();
+if (fs.existsSync(TERBIT)) {
+  const folder = fs.readdirSync(DIR).filter(d => /^\d+-/.test(d)), masalah = [];
+  const teks = folder.map(d => { const f = path.join(DIR, d, 'social.md'); return fs.existsSync(f) ? ` ${kemas(fs.readFileSync(f, 'utf8'))} ` : ''; });
+  for (const b of fs.readFileSync(TERBIT, 'utf8').split(/\r?\n/)) {
+    const [no, tajuk, , status] = b.split('|').slice(1).map(x => x.trim());
+    if (status !== 'TERBIT') continue;
+    const awal = kemas(tajuk.split('…')[0]), nom = /^\d+$/.test(no);
+    const kena = folder.filter((d, i) => (nom ? +d.split('-')[0] === +no : awal && teks[i].includes(` ${awal} `)));
+    if (kena.length === 1) { langkau.add(kena[0]); console.log(`langkau (terbit): ${kena[0]}  ←  ${tajuk}`); }
+    else masalah.push(`${tajuk}: ${kena.length ? 'lebih satu padanan: ' + kena.join(', ') : 'tiada padanan'}`);
+  }
+  if (masalah.length) { console.error('Isi lajur "No. video" dalam sudah-terbit.md bagi:\n- ' + masalah.join('\n- ')); process.exit(2); }
+}
+const senarai = semua.filter(v => !langkau.has(v.d));
 const baki = senarai.filter(v => !fs.existsSync(v.baru));
 console.log(`${senarai.length} video, ${senarai.length - baki.length} sudah siap, ${baki.length} lagi`);
 if (process.argv.includes('--senarai')) { baki.forEach(v => console.log('  ' + v.d)); process.exit(0); }
