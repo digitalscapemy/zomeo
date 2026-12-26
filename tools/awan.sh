@@ -30,7 +30,7 @@ for n in "${N[@]}"; do
   s=$(date +%s); o=$d/export/$f; A=.claude/skills/zomeo-video/konsep/toon-3d/enjin/semak-teks.mjs
   z=-; grep -q toon-3d/enjin/zon-teks "$d/scene/index.html" && { timeout 900 node $A "$d" > "$L/$n-teks.txt" 2>&1; z=$(grep -oE '^(LULUS\*?|GAGAL)' "$L/$n-teks.txt" | head -1); }
   if ! [ -s "$o" ]; then
-    for c in 1 2; do rm -rf "$d/export/_parts" "$d/export/_baru.mp4"; timeout 14400 bash tools/render_lock.sh "$d" _baru.mp4 > "$L/$n.log" 2>&1 && break; rmdir tools/.renderlock 2>/dev/null; done
+    for c in 1 2; do rm -rf "$d/export/_parts" "$d/export/_baru.mp4"; timeout 14400 bash tools/render_lock.sh "$d" _baru.mp4 --pecah 4 > "$L/$n.log" 2>&1 && break; rmdir tools/.renderlock 2>/dev/null; done
     b=$d/export/_baru.mp4; vol() { ffmpeg -nostdin -i "$1" -vn -af volumedetect -f null - 2>&1 | grep -oE 'max_volume: [-0-9.]+' | grep -oE '[-0-9.]+$'; }
     i=$(ffprobe -v error -select_streams v -show_entries stream=width,height,avg_frame_rate,nb_frames -of csv=p=0 "$b" 2>/dev/null); q=$(grep -oE '^[0-9]+ frame,' "$L/$n.log" | grep -oE '[0-9]+'); a=$(vol "$b")
     if awk -v a="$a" 'BEGIN{exit !(a!="" && a>-0.3)}' && [ -f idea/alat/${P}_bunyi.mjs ]; then node idea/alat/${P}_bunyi.mjs "$d" export/_baru.mp4 >> "$L/$n.log" 2>&1 && mv "$d/export/_baru-bunyi.mp4" "$b"; a=$(vol "$b"); fi   # puncak 0 dB: campur semula dengan penghad
